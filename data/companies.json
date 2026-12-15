@@ -1,0 +1,152 @@
+{
+  "as_of": "2026-12-14",
+  "fictional": true,
+  "companies": [
+    {
+      "id": "MOCK-01",
+      "name": "NovaScale",
+      "domain": "novascale.example",
+      "industry": "B2B SaaS",
+      "open_sales_roles": 8,
+      "roles_posted_on": "2026-12-04",
+      "events": [
+        {
+          "type": "CRM evaluation",
+          "date": "2026-12-07"
+        },
+        {
+          "type": "Funding",
+          "date": "2026-10-15"
+        },
+        {
+          "type": "New sales leader",
+          "date": "2026-11-11"
+        },
+        {
+          "type": "Expansion",
+          "date": "2026-11-29"
+        }
+      ]
+    },
+    {
+      "id": "MOCK-02",
+      "name": "BirchWave",
+      "domain": "birchwave.example",
+      "industry": "B2B SaaS",
+      "open_sales_roles": 0,
+      "roles_posted_on": null,
+      "events": [
+        {
+          "type": "Funding",
+          "date": "2026-10-15"
+        }
+      ]
+    },
+    {
+      "id": "MOCK-03",
+      "name": "CedarLoop",
+      "domain": "cedarloop.example",
+      "industry": "B2B SaaS",
+      "open_sales_roles": 0,
+      "roles_posted_on": null,
+      "events": []
+    },
+    {
+      "id": "MOCK-04",
+      "name": "Northstar",
+      "domain": "northstar.example",
+      "industry": "B2B SaaS",
+      "open_sales_roles": 4,
+      "roles_posted_on": "2026-12-04",
+      "events": [
+        {
+          "type": "Funding",
+          "date": "2026-10-15"
+        }
+      ]
+    },
+    {
+      "id": "MOCK-05",
+      "name": "RelayMint",
+      "domain": "relaymint.example",
+      "industry": "B2B SaaS",
+      "open_sales_roles": 2,
+      "roles_posted_on": "2026-12-04",
+      "events": [
+        {
+          "type": "New sales leader",
+          "date": "2026-11-11"
+        }
+      ]
+    },
+    {
+      "id": "MOCK-06",
+      "name": "ValeStack",
+      "domain": "valestack.example",
+      "industry": "B2B SaaS",
+      "open_sales_roles": 3,
+      "roles_posted_on": "2026-12-04",
+      "events": [
+        {
+          "type": "Expansion",
+          "date": "2026-11-29"
+        }
+      ]
+    },
+    {
+      "id": "MOCK-07",
+      "name": "PrismBay",
+      "domain": "prismbay.example",
+      "industry": "B2B SaaS",
+      "open_sales_roles": 1,
+      "roles_posted_on": "2026-12-04",
+      "events": [
+        {
+          "type": "CRM evaluation",
+          "date": "2026-12-07"
+        }
+      ]
+    },
+    {
+      "id": "MOCK-08",
+      "name": "FernLedger",
+      "domain": "fernledger.example",
+      "industry": "B2B SaaS",
+      "open_sales_roles": 0,
+      "roles_posted_on": null,
+      "events": [
+        {
+          "type": "Expansion",
+          "date": "2026-08-01"
+        }
+      ]
+    },
+    {
+      "id": "MOCK-09",
+      "name": "OrbitNest",
+      "domain": "orbitnest.example",
+      "industry": "B2B SaaS",
+      "open_sales_roles": 6,
+      "roles_posted_on": "2026-12-04",
+      "events": [
+        {
+          "type": "Funding",
+          "date": "2026-10-15"
+        },
+        {
+          "type": "New sales leader",
+          "date": "2026-11-11"
+        }
+      ]
+    },
+    {
+      "id": "MOCK-10",
+      "name": "CloudFinch",
+      "domain": "cloudfinch.example",
+      "industry": "B2B SaaS",
+      "open_sales_roles": 0,
+      "roles_posted_on": null,
+      "events": []
+    }
+  ]
+}
