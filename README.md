@@ -15,6 +15,16 @@ SignalDesk groups sales postings, explains the hiring score and shows the propos
 | AI-assisted briefs | Manual copy and paste with human review |
 | Attio connector | Tested with mocked responses. Live workspace validation is pending. |
 
+## Dashboard preview
+
+These screenshots show a local development session on 15 December 2026. Stripe and LaunchDarkly are examples drawn from public job boards. The offline demo below uses fictional data.
+
+![The company directory separates Greenhouse hiring scores out of 35 from mock account priorities out of 100.](docs/accounts.webp)
+
+A reviewer can save a research brief and an outreach question separately. Each has its own timestamp and PDF export option.
+
+![Saved AI Reports lists the Stripe research brief and draft outreach question.](docs/reports.webp)
+
 ## Try the offline demo
 
 Use Python 3.11 or newer. The application uses the Python standard library. No API key or package installation is needed for the demo.
