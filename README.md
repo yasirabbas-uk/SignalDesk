@@ -25,6 +25,32 @@ A reviewer can save a research brief and an outreach question separately. Each h
 
 ![Saved AI Reports lists the Stripe research brief and draft outreach question.](docs/reports.webp)
 
+<details>
+<summary>Compare hiring activity across boards</summary>
+
+The earlier analytics view shows how the same scoring rule applies to two boards. Two of seven LaunchDarkly groups qualified (28.6%), compared with 100 of 134 Stripe groups (74.6%). The percentages describe matching sales groups in this snapshot.
+
+![Analytics with fictional account priorities and a separate hiring comparison for two public boards.](docs/analytics.webp)
+
+</details>
+
+<details>
+<summary>Inspect a simulated CRM update</summary>
+
+In this Version 6 preview, the simulated record starts empty. The proposed values include a hiring score of 35, 100 eligible groups and the reviewed research. No live Attio data was used for this comparison.
+
+![Side-by-side current and proposed values for the three SignalDesk fields in a local simulation.](docs/crm-comparison.webp)
+
+</details>
+
+## System architecture
+
+![Greenhouse or demo data flows through the Python engine to a local dashboard backed by SQLite. A reviewer controls optional AI content and CRM changes.](docs/architecture.png)
+
+Dashed connections show optional external steps. A reviewer manually transfers AI prompts and responses. The dashboard runs on the local computer and defaults to CRM simulation.
+
+[Read the Version 6 release notes](RELEASE-v6.0.0.md)
+
 ## Try the offline demo
 
 Use Python 3.11 or newer. The application uses the Python standard library. No API key or package installation is needed for the demo.
