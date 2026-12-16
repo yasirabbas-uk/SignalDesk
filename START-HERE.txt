@@ -1,0 +1,28 @@
+SignalDesk 7 preview | Windows | Python 3.11 or newer
+
+Extract All into a NEW folder. Keep your working v6 folder and GitHub checkout separate.
+Open the extracted SignalDesk-7 folder in VS Code, then Terminal > New Terminal.
+
+python -m unittest -v
+python demo.py
+python signaldesk_v7.py
+
+The demo is optional. It creates the fictional Fablepeak review. Earlier reports and
+decisions stay in your old folder. This preview starts with its own data directory.
+
+Open Watchlist. Enter stripe, launchdarkly and keep Manual only. Choose Save to
+watchlist, then Check all now. These checks request public Greenhouse data.
+Refresh results to see each board's status. Check Hiring review before approving
+anything. Check again later to compare snapshots in Analytics. Counts can change.
+
+To schedule a board, re-enter its slug, choose 6 or 24 hours and save. The first
+scheduled check is due after that interval. Check all now also restarts the interval.
+Keep the Python process running. A missed check runs once after restart. Choose
+Manual only and save to stop scheduled checks, or remove the board to retain history.
+Watchlist activity shows the latest 30 checks. Failed checks leave prior results intact.
+Use Company profile > Additional signals to record a dated public event and its
+source. Analytics shows active events separately from recruitment scores.
+
+Press Ctrl+C in the terminal to stop. Default CRM simulation stays local. Live
+Attio and scheduled network checks have not been validated against your accounts.
+Only run one instance per folder. Keep the SQLite files private.

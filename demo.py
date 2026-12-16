@@ -1,6 +1,6 @@
 """Seed a single fictional hiring review without a network request."""
 from datetime import date, timedelta
-import signaldesk_v6 as desk
+import signaldesk_v7 as desk
 
 def sample():
     day = date(2026, 12, 15)

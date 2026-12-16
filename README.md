@@ -1,4 +1,5 @@
-# SignalDesk
+# SignalDesk 7 preview
+Read [the Windows quick start](START-HERE.txt) for batch research, scheduling, trend comparisons and activity logs.
 
 **A sales research and approval workspace for B2B SaaS teams using Attio.**
 
@@ -6,7 +7,7 @@ A sales rep sees four vacancies on a prospect’s careers page. Which are recent
 
 SignalDesk groups sales postings, explains the hiring score and shows the proposed CRM changes side by side. A reviewer decides what to save. Hiring activity alone cannot establish buying intent.
 
-**Project by Yasir Abbas** · Independent Python portfolio prototype · Version 6
+**Project by Yasir Abbas** · Independent Python portfolio prototype · Version 7 preview
 
 | Capability | Status |
 | --- | --- |
@@ -15,33 +16,21 @@ SignalDesk groups sales postings, explains the hiring score and shows the propos
 | AI-assisted briefs | Manual copy and paste with human review |
 | Attio connector | Tested with mocked responses. Live workspace validation is pending. |
 
-## Dashboard preview
+## Monitor recruitment over time
 
-These screenshots show a local development session on 15 December 2026. Stripe and LaunchDarkly are examples drawn from public job boards. The offline demo below uses fictional data.
+The screenshots show a local development session on 16 December 2026. Stripe and LaunchDarkly are public board examples. The offline demonstration uses fictional data.
 
-![The company directory separates Greenhouse hiring scores out of 35 from mock account priorities out of 100.](docs/accounts.webp)
+Enter board slugs under **Watchlist**. Save the interval and select **Check all now** for an immediate scan. This restarts each board’s interval. Scheduled checks need the server running and the computer awake.
 
-A reviewer can save a research brief and an outreach question separately. Each has its own timestamp and PDF export option.
+![LaunchDarkly and Stripe with six-hour intervals and pending reviews](docs/watchlist.webp)
 
-![Saved AI Reports lists the Stripe research brief and draft outreach question.](docs/reports.webp)
+The change column compares eligible group counts across successive scans. A zero means the count stayed constant. Individual listings can still change.
 
-<details>
-<summary>Compare hiring activity across boards</summary>
+![Two snapshots for each monitored company](docs/trends.webp)
 
-The earlier analytics view shows how the same scoring rule applies to two boards. Two of seven LaunchDarkly groups qualified (28.6%), compared with 100 of 134 Stripe groups (74.6%). The percentages describe matching sales groups in this snapshot.
+In **Hiring review**, choose **Correct approved action** to replace the full recommendation. Decision history keeps the original. Approve the new preview before comparing CRM fields.
 
-![Analytics with fictional account priorities and a separate hiring comparison for two public boards.](docs/analytics.webp)
-
-</details>
-
-<details>
-<summary>Inspect a simulated CRM update</summary>
-
-In this Version 6 preview, the simulated record starts empty. The proposed values include a hiring score of 35, 100 eligible groups and the reviewed research. No live Attio data was used for this comparison.
-
-![Side-by-side current and proposed values for the three SignalDesk fields in a local simulation.](docs/crm-comparison.webp)
-
-</details>
+![Corrected Stripe decision and supporting vacancy evidence](docs/correction.webp)
 
 ## System architecture
 
@@ -49,7 +38,7 @@ In this Version 6 preview, the simulated record starts empty. The proposed value
 
 Dashed connections show optional external steps. A reviewer manually transfers AI prompts and responses. The dashboard runs on the local computer and defaults to CRM simulation.
 
-[Read the Version 6 release notes](RELEASE-v6.0.0.md)
+[Read the Version 7 release candidate notes](RELEASE-v7.0.0.md)
 
 ## Try the offline demo
 
@@ -59,7 +48,7 @@ From the project folder, run these commands in PowerShell.
 
 ```powershell
 python demo.py
-python signaldesk_v6.py
+python signaldesk_v7.py
 ```
 
 A local browser tab opens. If it does not, open the address printed in the terminal. Press Ctrl+C to stop the server.
@@ -118,15 +107,22 @@ The default command runs the CRM simulation. For a future live test, use an auth
 | `signaldesk_eligible_groups` | Number | Eligible sales groups |
 | `signaldesk_research` | Text | Research snapshot, approved action and optional reviewed report |
 
-Start with `python signaldesk_v6.py --attio-read` for comparison. Enter the token at the hidden terminal prompt. The application needs object configuration read access and record read access. Live updates require record read-write access and an explicit launch with `--attio-write`. Review the record ID, domain and all three fields before confirming. The text field is replaced in full, so excluding AI content can remove an earlier AI report. No company is created.
+Start with `python signaldesk_v7.py --attio-read` for comparison. Enter the token at the hidden terminal prompt. The application needs object configuration read access and record read access. Live updates require record read-write access and an explicit launch with `--attio-write`. Review the record ID, domain and all three fields before confirming. The text field is replaced in full, so excluding AI content can remove an earlier AI report. No company is created.
 
 See [Attio records](https://docs.attio.com/rest-api/endpoint-reference/records/list-records) and [Greenhouse Job Board API](https://developers.greenhouse.io/job-board.html).
+
+## Reviewing changes
+
+Compare the same report to check for duplicates. Selecting **Exclude AI content** proposes removing an existing report. Review any warning before proceeding. The warning recognises the SignalDesk report heading. Manually edited CRM text may lack that heading, so always review the full field.
+
+For inline citations, paste plain Markdown such as `[role](https://...)` with the exact vacancy URL. Plain text copied without link destinations cannot recover those inline links. The report includes a separate list of supporting vacancies when the original snapshot is available.
 
 ## Development and privacy
 
 Run `python -m unittest -v` for offline tests covering score boundaries, repeat seeding, the approval workflow, duplicate prevention and demo isolation.
 
-- `signaldesk_v6.py` serves the local dashboard, stores decisions and handles CRM comparison.
+- `monitor.py` schedules checks and records board activity.
+- `signaldesk_v7.py` serves the local dashboard, stores decisions and handles CRM comparison.
 - `rank_companies.py` calculates scores. `research_sales.py` and `review_hiring.py` provide matching and date handling.
 - `approval.py` validates recommendations and reads compatible legacy brief formats.
 - `data/companies.json` holds the fictional ranking dataset.

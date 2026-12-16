@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 import demo
-import signaldesk_v6 as d
+import signaldesk_v7 as d
 
 class Workflow(unittest.TestCase):
     def setUp(self):
