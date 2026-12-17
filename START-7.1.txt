@@ -1,33 +1,22 @@
-SignalDesk 7.1 RC1 | Windows upgrade from 7.0.0-rc1
+SignalDesk 7.1.0 | Attio quick start
 
-Stop any running SignalDesk server with Ctrl+C. Keep your v7 commit and
-back up your local data folder privately. Extract this ZIP outside your repo.
-Compare signaldesk_v7.py with your local copy if you have made other changes.
-Copy the four files into the SignalDesk repository beside monitor.py,
-replacing signaldesk_v7.py only. Keep check_attio.py and data in place.
-Use Python 3.11+ in the VS Code terminal.
+Run one instance at a time. Stop with Ctrl+C before changing modes.
+Back up local data privately before upgrading. Keep tokens out of files,
+screenshots and source control. Enter them only at the hidden prompt.
 
-1. Run python -m unittest -v and check for 21 tests and OK.
-2. In your separate SignalDesk Attio workspace, use a test company with
-   an exact domain you control. If needed create a test record manually
-   with domain yasirabbas.co.uk. Do not use employer contacts.
-3. Use a dedicated token with Object Configuration Read and Records Read.
-   Records Read can expose other records in that workspace. Leave all
-   other permissions disabled. Never put tokens in files or screenshots.
-4. Run python check_company.py and enter the test domain, then the token
-   at the hidden prompt. Empty attributes on a fresh company are expected.
-   The POST to records/query is a search. The script does not write to Attio.
-   401 means check the token, 403 means check permissions. If the match
-   fails, verify the domain and ensure precisely one record matches.
-5. python signaldesk_v7.py starts simulation.
-   python signaldesk_v7.py --attio-read starts live read-only comparison.
-   Use only approved research for the matching company domain. Never map
-   Stripe research to your own test domain. The local scheduler may run
-   due watchlist checks when the dashboard starts.
-
-Leave --attio-write off during this stage. Live writes have only been
-tested with mocks. They require separate write permission and explicit
-approval. The app rechecks the comparison before writing, but concurrent
-external changes between lookup and save are still possible. If a request
-times out, inspect Attio before retrying. Local history contains research
-and is not a complete audit log of failed attempts. Keep it private.
+1. Run python -m unittest -v in the project folder.
+2. Run python signaldesk_v7.py for CRM simulation. Watchlist checks may
+   still fetch public listings. Review and approve research locally.
+3. In a dedicated workspace, check the three company fields in README.md.
+   Use Object Configuration Read and Records Read for comparison.
+   Run python check_company.py to check one existing company by domain.
+4. Run python signaldesk_v7.py --attio-read for live comparison.
+   Verify that the board, company, exact domain and record ID belong
+   together. Review all three fields and the optional report.
+5. Only for an authorised update, enable Records Read and Write and run
+   python signaldesk_v7.py --attio-write. Compare again. Approve the
+   report separately if included. Confirm the replacement as prompted.
+   Omitting a report may remove earlier AI text. There is no automatic undo.
+6. Verify Attio activity and compare again with the same report.
+   Expect zero changes. If a request times out, check Attio before retrying.
+   Stop the server or return to read-only mode after verification.

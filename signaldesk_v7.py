@@ -1,4 +1,4 @@
-"""SignalDesk 7.1 RC1. Default simulation. --attio-read checks records. --attio-write enables confirmed updates."""
+"""SignalDesk 7.1.0. Default simulation. --attio-read checks records. --attio-write enables confirmed updates."""
 from contextlib import closing, contextmanager
 import hashlib, json, re, secrets, sqlite3, webbrowser, threading
 from datetime import date, datetime, timezone
@@ -478,7 +478,7 @@ def _send_checked(b,f):
 
 def panel6(b,r,args):
     mode='Live updates enabled' if WRITE else 'Attio read only' if ACCESS else 'Simulation · no Attio connection'
-    out=f'<section id="sync"><h2>Attio field comparison</h2><small>SignalDesk 7.1 RC1</small><p>{mode}</p>'
+    out=f'<section id="sync"><h2>Attio field comparison</h2><small>SignalDesk 7.1.0</small><p>{mode}</p>'
     last=next((x for x in local6() if x[1]==b and x[2]==('Attio' if ACCESS else 'Simulation')),None)
     if last:
         out+='<p><strong>'+('Last confirmed Attio update' if ACCESS else 'Last simulation saved locally · Nothing sent')+'</strong> · '+fmt(last[0])+'</p>'
@@ -545,7 +545,7 @@ def page(path,args):
     side+='''<footer>● Local only · Attio offline</footer><button onclick="localStorage.dark=document.documentElement.classList.toggle('dark')">Switch theme</button></aside>
     <script>if(localStorage.dark==='true')document.documentElement.classList.add('dark')</script>'''
     if ACCESS:side=side.replace('Local only · Attio offline','Attio · live writes enabled' if WRITE else 'Attio · read only')
-    out=f'<small class="mono">SIGNALDESK 7 PREVIEW &nbsp; / &nbsp; SALES RESEARCH</small><div class="spread"><h1>{pages_title}</h1><button class="soft" onclick="window.print()">Print / PDF</button></div>'
+    out=f'<small class="mono">SIGNALDESK 7.1.0 &nbsp; / &nbsp; SALES RESEARCH</small><div class="spread"><h1>{pages_title}</h1><button class="soft" onclick="window.print()">Print / PDF</button></div>'
     approved=sum(x[1]=='APPROVED' for x in hist)
     out+=tiles(('Mock accounts',len(rows),'/?source=mock'),('Researched boards',len(latest),'/?source=live'),('Pending reviews',len(pending),'/review'),('Local approvals',approved,'/history'))
     if skip:out+=f'<p>{skip} incomplete older brief(s) excluded. Check dates before use.</p>'

@@ -1,4 +1,6 @@
-# SignalDesk 7 preview
+# SignalDesk 7.1.0
+[Release notes and live test](RELEASE-v7.1.0.md) · [Attio setup](START-7.1.txt)
+
 Read [the Windows quick start](START-HERE.txt) for batch research, scheduling, trend comparisons and activity logs.
 
 **A sales research and approval workspace for B2B SaaS teams using Attio.**
@@ -7,14 +9,14 @@ A sales rep sees four vacancies on a prospect’s careers page. Which are recent
 
 SignalDesk groups sales postings, explains the hiring score and shows the proposed CRM changes side by side. A reviewer decides what to save. Hiring activity alone cannot establish buying intent.
 
-**Project by Yasir Abbas** · Independent Python portfolio prototype · Version 7 preview
+**Project by Yasir Abbas** · Independent Python portfolio prototype · Version 7.1.0
 
 | Capability | Status |
 | --- | --- |
 | Greenhouse research | Tested with public job boards during development |
 | Review, reporting and CRM simulation | Tested locally |
 | AI-assisted briefs | Manual copy and paste with human review |
-| Attio connector | Tested with mocked responses. Live workspace validation is pending. |
+| Attio connector | One live company update verified on 17 December 2026. Repeat comparison found no changes. |
 
 ## Monitor recruitment over time
 
@@ -99,7 +101,7 @@ In **AI Intelligence Centre**, review the prompt before sharing any public evide
 
 ## Attio integration
 
-The default command runs the CRM simulation. For a future live test, use an authorised test workspace with one existing company matching the domain and three dedicated writable single-value company attributes.
+The default command runs the CRM simulation. For a live test, use an authorised test workspace with one existing company matching the domain and three dedicated writable single-value company attributes.
 
 | API slug | Type | Proposed content |
 | --- | --- | --- |
@@ -131,4 +133,4 @@ This is a single-user local prototype. SQLite files contain clear-text research 
 
 ## Next validation steps
 
-Verify read-only company matching in a test workspace, compare the proposed values with a known record and confirm the result of one approved update. Measure review time and correction rates with users before claiming productivity gains.
+Test concurrent edits and interrupted updates in a sandbox. Measure review time and correction rates with users before claiming productivity gains.
