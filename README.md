@@ -20,13 +20,19 @@ SignalDesk groups sales postings, explains the hiring score and shows the propos
 
 ## Explore the workspace
 
+[Read the product case study](docs/case-study.md) · [Try the offline demo](#try-the-offline-demo)
+
+![SignalDesk Overview comparing eligible job groups across seven fictional accounts](docs/overview-rc2.webp)
+
+*7.2 RC2 design preview with fictional data. Fablepeak and Orbitvale both score 35/35, yet their eligible group counts differ fourfold. Switch between the two measures to see why.*
+
 Start in **Overview** to compare hiring scores and review pending evidence. **Directory** filters fictional examples and researched boards separately. **Analytics** compares the latest two snapshots per company. Open **Company profile** to review evidence and saved reports. **AI Intelligence Centre** uses a manual ChatGPT workflow. CRM approval remains separate.
 
 To reproduce the seven-company demonstration, run `python preview72.py` in a separate clean copy before starting the dashboard. This adds fictional data to that copy.
 
 ## Monitor recruitment over time
 
-The earlier screenshots show a local development session on 16 December 2026. Stripe and LaunchDarkly are public board examples. The offline demonstration uses fictional data.
+The monitoring screenshots below show a local development session on 16 December 2026. Stripe and LaunchDarkly are public board examples. The offline demonstration uses fictional data.
 
 Enter board slugs under **Watchlist**. Save the interval and select **Check all now** for an immediate scan. This restarts each board’s interval. Scheduled checks need the server running and the computer awake.
 
