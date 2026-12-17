@@ -1,4 +1,4 @@
-"""SignalDesk 7.2.0. Default simulation. --attio-read checks records. --attio-write enables confirmed updates."""
+"""SignalDesk 8.0.0. Default simulation. --attio-read checks records. --attio-write enables confirmed updates."""
 from contextlib import closing, contextmanager
 import hashlib, json, re, secrets, sqlite3, webbrowser, threading
 from datetime import date, datetime, timezone
@@ -320,6 +320,115 @@ def brief(x,scans):
         out+='</div>'
     return out+'</section>'
 
+from scoring8 import evaluate
+
+BANDS8 = [('High',70,'70–100','#19866e'),('Medium',40,'40–69','#cf821d'),
+          ('Low',1,'1–39','#507ad3'),('Insufficient evidence',0,'0','#8993a8')]
+
+def band8(total):
+    return next(item for item in BANDS8 if total>=item[1])
+
+def chip8(total):
+    label,_,_,colour=band8(total)
+    return f'<small style="display:inline-block;font-weight:650;color:inherit"><span style="color:{colour}">●</span> {label}</small>'
+
+def distribution8(latest,status,today,selected=''):
+    html=''
+    for demo,title in [(False,'Researched accounts'),(True,'Fictional examples')]:
+        totals=[evaluate(scan,events5(b),today)[0] for b,scan in latest.items()
+                if bool(fictional(b))==demo and status(b).upper()!='REJECTED']
+        if not totals:continue
+        blocks=''
+        for label,_,span,colour in BANDS8:
+            count=sum(band8(t)[0]==label for t in totals)
+            border=colour if label==selected else '#9294ad44'
+            blocks+=f'''<a href="{link('/priority',band=label)}#ranked" style="border:1px solid {border};border-radius:14px;padding:15px;color:inherit">
+            <div class="spread"><strong>{label}</strong><small>{span}</small></div>
+            <div style="font-size:1.65rem;font-weight:700;margin:8px 0">{count} <small style="font-size:.85rem">of {len(totals)}</small></div>
+            <div style="background:#9294ad30;border-radius:9px"><div style="height:8px;border-radius:9px;background:{colour};width:{100*count/len(totals):.3f}%"></div></div></a>'''
+        html+=f'<h3>{title}</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px">{blocks}</div>'
+    if not html:return ''
+    return f'<section><div class="spread"><h2>Research priority distribution</h2><a href="/priority">All accounts →</a></div><p>Select a band to filter the rankings. Pending scores are provisional.</p>{html}</section>'
+
+def freshness8(day,today):
+    age=(today-date.fromisoformat(day)).days
+    label='Future' if age<0 else 'Recent' if age<=30 else 'Ageing' if age<=90 else 'Expired'
+    return f'{day} · {label} · {abs(age)} days'
+
+def next8(parts):
+    actions=['Check who owns the CRM evaluation and whether it is still open.',
+             'Check which sales processes the operations initiative covers.',
+             'Verify the rollout stage and which teams use the technology.',
+             'Look for a published use of funds relevant to sales operations.',
+             'Check the new leader’s remit and stated priorities.',
+             'Verify which regions and customer segments the expansion covers.']
+    for part,action in zip(parts[1:],actions):
+        if part[1]:return action
+    if parts[0][1]:return 'Check the vacancies and look for an independent commercial signal.'
+    return 'Refresh the hiring scan and check for recent announcements.'
+
+def breakdown8(board,scan,today):
+    events=events5(board)
+    total,parts=evaluate(scan,events,today)
+    hiring=parts[0][1]
+    body=''
+    for k,n,cap,reason in parts:
+        if k=='Sales hiring':
+            dates=sorted((r['date'] for r in scan['rows']),reverse=True)
+        else:
+            dates=sorted((d for _,kind,d,_,_ in events if kind==k),reverse=True)
+        detail=''.join(f'<li>{freshness8(d,today)}</li>' for d in dates)
+        description=f'<details><summary>{reason}</summary><ul>{detail}</ul></details>' if dates else reason
+        bar=f'<div style="background:#9995c733;border-radius:8px;min-width:100px"><div style="width:{100*n/cap}%;height:7px;background:#8373e2;border-radius:8px"></div></div>'
+        body+=line(k,f'<strong>{n}/{cap}</strong>'+bar,description)
+    changed=''
+    if hiring!=scan['points']:
+        count=sum(0<=(today-date.fromisoformat(r['date'])).days<=90 for r in scan['rows'])
+        why=(f'Only {count} of the original {scan["n"]} qualifying groups remain within 90 days. Three are required.'
+             if count<3 else 'No qualifying group remains within 30 days, so the 15-point bonus has expired.')
+        changed=f'<p style="border-left:4px solid #cf821d;padding:12px"><strong>Why hiring changed</strong> · {why} The saved scan is unchanged.</p>'
+    return f'''<section id="priority"><div class="spread"><h2>Research priority · {total}/100</h2>
+    {chip8(total)} <a href="/priority">Compare accounts →</a></div>
+    <p>Saved hiring on {scan['day']} · {scan['points']}/35 &nbsp; → &nbsp; Rolling hiring on {today} UTC · {hiring}/35</p>{changed}
+    <div style="border-radius:12px;background:#8373e215;padding:16px"><strong>Suggested research step</strong><br>{next8(parts)}</div>
+    <p>Expand a calculation to inspect dates. Recent covers 0–30 days, ageing 31–90 days and expired 91 days or more. Each additional category counts once.</p>
+    {table('Signal|Points|Calculation',body)}
+    <p><a href="#signals">Review sources or add evidence ↓</a> ·
+    <a href="{link('/review',board=board)}">Check vacancies →</a></p></section>'''
+
+def ranking8(latest, status, today, selected=''):
+    if selected not in [x[0] for x in BANDS8]:selected=''
+    out = f'''<section><h2>Which accounts need a closer look?</h2>
+    <p>As of {today} UTC · This local score ranks evidence for review. It cannot establish buying intent.
+    Pending research is provisional. Rejected boards are excluded.</p>
+    <details><summary>How the score works</summary>
+    <p>Three distinct groups in the last 90 days earn 20 points. A role within 30 days adds 15 once that threshold is met.
+    The latest active entry per additional category counts once within 90 days, including day 90.
+    One announcement can support several categories. Check each claim independently.</p>
+    <p>CRM evaluation 20 · Revenue operations 12 · Technology adoption 10 · Funding 10 · Sales leadership change 8 · Expansion 5.</p>
+    <p>Weights are provisional. The score stays local. Active evidence may still appear in an approved CRM preview even after it expires for ranking.</p></details></section>'''
+    out+=distribution8(latest,status,today,selected)+'<div id="ranked"></div>'
+    if selected:out+=f'<p>Showing {selected} · <a href="/priority">Clear filter</a></p>'
+    for demo,title in [(False,'Researched accounts'),(True,'Fictional examples')]:
+        rows=[]
+        available=False
+        for b,scan in latest.items():
+            if bool(fictional(b))!=demo or status(b).upper()=='REJECTED':continue
+            total,parts=evaluate(scan,events5(b),today)
+            available=True
+            if selected and band8(total)[0]!=selected:continue
+            reasons=' · '.join(k for k,n,_,_ in parts if n) or 'No qualifying evidence'
+            rows.append((-total,brand(b),line(
+                f'<a href="{link("/profile",board=b)}#priority">{e(brand(b))} ↗</a>',
+                f'<strong>{total}/100</strong><br><progress style="width:90px;accent-color:#7361dc" max="100" value="{total}" aria-label="Research priority"></progress><br>{chip8(total)}',
+                str(parts[0][1]),str(total-parts[0][1]),reasons,badge(status(b)))))
+        if rows:
+            out+=f'<section><h2>{title}</h2>'+table('Company|Priority|Hiring / 35|Other / 65|Contributing signals|Hiring review',''.join(r[2] for r in sorted(rows)))+'</section>'
+        elif available:out+=f'<section><h2>{title}</h2>No accounts in this band.</section>'
+        elif not demo and not selected:
+            out+='<section><h2>Researched accounts</h2><a href="/review">Research a board to start ranking →</a></section>'
+    return out
+
 def events5(b):
     with db() as c:
         c.execute('CREATE TABLE IF NOT EXISTS signals5 (id INTEGER PRIMARY KEY,board TEXT,kind TEXT,day TEXT,summary TEXT,url TEXT,active INTEGER DEFAULT 1)')
@@ -611,7 +720,7 @@ CSS+="""
 """
 def panel6(b,r,args):
     mode='Live updates enabled' if WRITE else 'Attio read only' if ACCESS else 'Simulation · no Attio connection'
-    out=f'<section id="sync"><h2>Attio field comparison</h2><small>SignalDesk 7.2.0</small><p>{mode}</p>'
+    out=f'<section id="sync"><h2>Attio field comparison</h2><small>SignalDesk 8.0.0</small><p>{mode}</p>'
     last=next((x for x in local6() if x[1]==b and x[2]==('Attio' if ACCESS else 'Simulation')),None)
     if last:
         out+='<p><strong>'+('Last confirmed Attio update' if ACCESS else 'Last simulation saved locally · Nothing sent')+'</strong> · '+fmt(last[0])+'</p>'
@@ -673,19 +782,20 @@ def page(path,args):
     if path=='/' and any(k in args for k in ('source','q','level','id')):path='/directory'
     pages={'/':'Overview','/watch':'Watchlist','/profile':'Company profile','/reports':'Saved AI Reports','/crm':'CRM Integration Centre','/review':'Hiring review','/analytics':'Analytics','/ai':'AI Intelligence Centre','/history':'Decision history'}
     pages['/directory']='Directory'
+    pages['/priority']='Research priority'
     pages_title=pages.get(path,"Report")
     side="""<aside><div class="logo"><svg width="29" height="29" viewBox="0 0 32 32" fill="none"><path d="M3 24V15M11 24V8M19 24V13M27 24V4" stroke="#76e2cb" stroke-width="5" stroke-linecap="round"/></svg>SignalDesk</div><small>WORKSPACE</small>"""
-    for i in (0,9,1,2,5,7,3,4,6,8):
+    for i in (0,10,9,1,2,5,7,3,4,6,8):
         url,label=list(pages.items())[i]
         if i==5:side+='<small>RESEARCH</small>'
         if i==4:side+='<small>OPERATIONS</small>'
-        side+=f'<a href="{url}{("?board="+b) if b and path in ("/ai","/profile","/review","/crm") and url in ("/ai","/profile","/review","/crm") else ""}" class="{"active" if path==url else ""}">{icon(3 if i==9 else i)}{label}</a>'
+        side+=f'<a href="{url}{("?board="+b) if b and path in ("/ai","/profile","/review","/crm") and url in ("/ai","/profile","/review","/crm") else ""}" class="{"active" if path==url else ""}">{icon(6 if i==10 else 3 if i==9 else i)}{label}</a>'
     side+='''<footer>● Local only · Attio offline</footer><button onclick="localStorage.dark=document.documentElement.classList.toggle('dark')">THEME Switch theme</button></aside>
     <script>if(localStorage.dark==='true')document.documentElement.classList.add('dark')</script>'''
     side=side.replace('THEME',icon(9))
     if WRITE:side=side.replace('<footer>', '<footer style="color:#ffd68f">')
     if ACCESS:side=side.replace('Local only · Attio offline','Attio · live writes enabled' if WRITE else 'Attio · read only')
-    out=f'<small class="mono">SIGNALDESK 7.2.0 &nbsp; / &nbsp; SALES RESEARCH</small><div class="spread"><h1>{pages_title}</h1><button class="soft" onclick="window.print()">Print / PDF</button></div>'
+    out=f'<small class="mono">SIGNALDESK 8.0.0 &nbsp; / &nbsp; SALES RESEARCH</small><div class="spread"><h1>{pages_title}</h1><button class="soft" onclick="window.print()">Print / PDF</button></div>'
     side=side.replace('<small>WORKSPACE', '<button class="fold" aria-label="Toggle navigation" title="Toggle navigation" aria-expanded="true" onclick="this.setAttribute(&quot;aria-expanded&quot;,!document.body.classList.toggle(&quot;compact&quot;))"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16"/></svg></button><small>WORKSPACE')
     side=side.replace('</div><button class="fold"', '<button class="fold"').replace('</button><small>WORKSPACE','</button></div><small>WORKSPACE')
     approved=sum(x[1]=='APPROVED' for x in hist)
@@ -694,9 +804,11 @@ def page(path,args):
     if skip:out+=f'<p>{skip} incomplete older brief(s) excluded. Check dates before use.</p>'
     def status(board):
         return 'Pending' if board in pending else prior[board][0]
+    if path=='/':out+=distribution8(latest,status,date.fromisoformat(now()[:10]))
     def selector():
         return '<form class="row"><label>Company'+select('board',boards,b)+'</label><button>Open</button></form>'
-    if path=='/watch':
+    if path=='/priority':out+=ranking8(latest,status,date.fromisoformat(now()[:10]),args.get('band',''))
+    elif path=='/watch':
         out+=watch.view(scans,latest,pending)
     elif path=='/':
         body=''
@@ -867,6 +979,7 @@ def page(path,args):
                 for x in saved:out+=buttons6(x)
                 if not saved:out+='No saved reports yet.'
                 out+='</section></div>'
+                out+=breakdown8(b,r,date.fromisoformat(now()[:10]))
                 out+='<section id="signals"><h2>Additional signals</h2><p>Record a dated public announcement after checking its source. Entries appear in the preview and leave the hiring score unchanged.</p>'
                 for i,k,d,t,u in events5(b):
                     out+=f'<form class="spread" action="/archive" method="post">{hidden(board=b,token=TOKEN,id=str(i))}<strong>{e(k)} · {d}</strong><a href="{e(u)}" target="_blank" rel="noopener noreferrer">Source ↗</a><button class="soft">Archive</button></form><p>{e(t)}</p>'
@@ -894,7 +1007,7 @@ class Dashboard(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url=urlsplit(self.path)
-        if self.headers.get('Host')!=HOST or url.path not in ('/','/directory','/watch','/review','/analytics','/history','/ai','/profile','/crm','/report','/reports'):
+        if self.headers.get('Host')!=HOST or url.path not in ('/priority','/','/directory','/watch','/review','/analytics','/history','/ai','/profile','/crm','/report','/reports'):
             return self.send_error(404)
         try:
             self.reply(page(url.path,{k:v[0] for k,v in parse_qs(url.query).items()}))
