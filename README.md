@@ -1,5 +1,5 @@
-# SignalDesk 7.1.0
-[Release notes and live test](RELEASE-v7.1.0.md) · [Attio setup](START-7.1.txt)
+# SignalDesk 7.2.0
+[Release notes](RELEASE-v7.2.0.md) · [Attio setup](START-7.1.txt) · [7.1 live pilot](RELEASE-v7.1.0.md)
 
 Read [the Windows quick start](START-HERE.txt) for batch research, scheduling, trend comparisons and activity logs.
 
@@ -9,7 +9,7 @@ A sales rep sees four vacancies on a prospect’s careers page. Which are recent
 
 SignalDesk groups sales postings, explains the hiring score and shows the proposed CRM changes side by side. A reviewer decides what to save. Hiring activity alone cannot establish buying intent.
 
-**Project by Yasir Abbas** · Independent Python portfolio prototype · Version 7.1.0
+**Project by Yasir Abbas** · Independent Python portfolio prototype · Version 7.2.0
 
 | Capability | Status |
 | --- | --- |
@@ -18,9 +18,15 @@ SignalDesk groups sales postings, explains the hiring score and shows the propos
 | AI-assisted briefs | Manual copy and paste with human review |
 | Attio connector | One live company update verified on 17 December 2026. Repeat comparison found no changes. |
 
+## Explore the workspace
+
+Start in **Overview** to compare hiring scores and review pending evidence. **Directory** filters fictional examples and researched boards separately. **Analytics** compares the latest two snapshots per company. Open **Company profile** to review evidence and saved reports. **AI Intelligence Centre** uses a manual ChatGPT workflow. CRM approval remains separate.
+
+To reproduce the seven-company demonstration, run `python preview72.py` in a separate clean copy before starting the dashboard. This adds fictional data to that copy.
+
 ## Monitor recruitment over time
 
-The screenshots show a local development session on 16 December 2026. Stripe and LaunchDarkly are public board examples. The offline demonstration uses fictional data.
+The earlier screenshots show a local development session on 16 December 2026. Stripe and LaunchDarkly are public board examples. The offline demonstration uses fictional data.
 
 Enter board slugs under **Watchlist**. Save the interval and select **Check all now** for an immediate scan. This restarts each board’s interval. Scheduled checks need the server running and the computer awake.
 

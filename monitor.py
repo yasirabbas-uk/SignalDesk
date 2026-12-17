@@ -25,7 +25,7 @@ class Monitor:
     def configure(self, raw, hours):
         names = list(dict.fromkeys(re.split(r'[,\s]+', raw.strip().lower().strip(','))))
         if hours not in (0, 6, 24) or len(names)>20 or any(
-            not re.fullmatch('[a-z0-9_-]{1,65}', b) or b=='fablepeak' for b in names):
+            not re.fullmatch('[a-z0-9_-]{1,65}', b) or self.d.fictional(b) for b in names):
             raise ValueError('Enter 1–20 public board slugs, separated by commas or spaces.')
         with self.connect() as c:
             for b in names:

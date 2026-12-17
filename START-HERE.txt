@@ -1,14 +1,12 @@
-SignalDesk 7.1.0 | Windows | Python 3.11 or newer
+SignalDesk 7.2.0 | Windows | Python 3.11 or newer
 
-Extract All into a NEW folder. Keep your working v6 folder and GitHub checkout separate.
-Open the extracted SignalDesk-7 folder in VS Code, then Terminal > New Terminal.
+Open a terminal in the project folder. Use Python 3.11 or later.
+Run the commands below to test and start CRM simulation.
 
 python -m unittest -v
-python demo.py
 python signaldesk_v7.py
 
-The demo is optional. It creates the fictional Fablepeak review. Earlier reports and
-decisions stay in your old folder. This version starts with its own data directory.
+For a seven-company demo, run python preview72.py in a separate clean copy only.
 
 Open Watchlist. Enter stripe, launchdarkly and keep Manual only. Choose Save to
 watchlist, then Check all now. These checks request public Greenhouse data.
