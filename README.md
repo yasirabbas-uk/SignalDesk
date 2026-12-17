@@ -1,5 +1,5 @@
-# SignalDesk 8.0.0
-[Release notes](RELEASE-v8.0.0.md) · [Attio setup](START-7.1.txt) · [7.1 live pilot](RELEASE-v7.1.0.md)
+# SignalDesk 8.1.0
+[Release notes](RELEASE-v8.1.0.md) · [Attio setup](START-7.1.txt) · [7.1 live pilot](RELEASE-v7.1.0.md)
 
 Read [the Windows quick start](START-HERE.txt) for batch research, scheduling, trend comparisons and activity logs.
 
@@ -9,7 +9,7 @@ A sales rep sees four vacancies on a prospect’s careers page. Which are recent
 
 SignalDesk groups sales postings, explains the hiring score and shows the proposed CRM changes side by side. A reviewer decides what to save. Hiring activity alone cannot establish buying intent.
 
-**Project by Yasir Abbas** · Independent Python portfolio prototype · Version 8.0.0
+**Project by Yasir Abbas** · Independent Python portfolio prototype · Version 8.1.0
 
 | Capability | Status |
 | --- | --- |
@@ -18,9 +18,15 @@ SignalDesk groups sales postings, explains the hiring score and shows the propos
 | AI-assisted briefs | Manual copy and paste with human review |
 | Attio connector | One live company update verified on 17 December 2026. Repeat comparison found no changes. |
 
+## Signal inbox
+
+Run `python preview81.py` for a temporary fictional walkthrough. Approve Pinewave’s funding announcement and watch the projected leadership score update. Reject Lumora’s expansion and check the decision history. Demo changes disappear on exit.
+
+For real research, start the regular dashboard, research a Greenhouse board and connect its official RSS or Atom feed in **Signal inbox**. Check the company, source and event date before approving. The inbox proposes funding, sales leadership and expansion signals. You can still enter all six additional categories manually. See the [release notes](RELEASE-v8.1.0.md) for feed limits and validation.
+
 ## Explore the workspace
 
-**Research priority** ranks accounts using hiring and six manually recorded commercial signals. Open a company to compare saved and rolling scores. [View scoring rules](RELEASE-v8.0.0.md) or run `python preview8.py` for a temporary demo.
+**Research priority** ranks accounts using hiring and six additional commercial signals. Open a company to compare saved and rolling scores. [View scoring rules](RELEASE-v8.0.0.md) or run `python preview8.py` for a temporary demo.
 
 [Read the product case study](docs/case-study.md) · [Try the offline demo](#try-the-offline-demo)
 

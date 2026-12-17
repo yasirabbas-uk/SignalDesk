@@ -1,5 +1,6 @@
-"""SignalDesk 8.0.0. Default simulation. --attio-read checks records. --attio-write enables confirmed updates."""
+"""SignalDesk 8.1.0. Default simulation. --attio-read checks records. --attio-write enables confirmed updates."""
 from contextlib import closing, contextmanager
+import discovery81
 import hashlib, json, re, secrets, sqlite3, webbrowser, threading
 from datetime import date, datetime, timezone
 from html import escape as e
@@ -720,7 +721,7 @@ CSS+="""
 """
 def panel6(b,r,args):
     mode='Live updates enabled' if WRITE else 'Attio read only' if ACCESS else 'Simulation · no Attio connection'
-    out=f'<section id="sync"><h2>Attio field comparison</h2><small>SignalDesk 8.0.0</small><p>{mode}</p>'
+    out=f'<section id="sync"><h2>Attio field comparison</h2><small>SignalDesk 8.1.0</small><p>{mode}</p>'
     last=next((x for x in local6() if x[1]==b and x[2]==('Attio' if ACCESS else 'Simulation')),None)
     if last:
         out+='<p><strong>'+('Last confirmed Attio update' if ACCESS else 'Last simulation saved locally · Nothing sent')+'</strong> · '+fmt(last[0])+'</p>'
@@ -783,19 +784,20 @@ def page(path,args):
     pages={'/':'Overview','/watch':'Watchlist','/profile':'Company profile','/reports':'Saved AI Reports','/crm':'CRM Integration Centre','/review':'Hiring review','/analytics':'Analytics','/ai':'AI Intelligence Centre','/history':'Decision history'}
     pages['/directory']='Directory'
     pages['/priority']='Research priority'
+    pages['/inbox']='Signal inbox'
     pages_title=pages.get(path,"Report")
     side="""<aside><div class="logo"><svg width="29" height="29" viewBox="0 0 32 32" fill="none"><path d="M3 24V15M11 24V8M19 24V13M27 24V4" stroke="#76e2cb" stroke-width="5" stroke-linecap="round"/></svg>SignalDesk</div><small>WORKSPACE</small>"""
-    for i in (0,10,9,1,2,5,7,3,4,6,8):
+    for i in (0,10,9,1,2,5,11,7,3,4,6,8):
         url,label=list(pages.items())[i]
         if i==5:side+='<small>RESEARCH</small>'
         if i==4:side+='<small>OPERATIONS</small>'
-        side+=f'<a href="{url}{("?board="+b) if b and path in ("/ai","/profile","/review","/crm") and url in ("/ai","/profile","/review","/crm") else ""}" class="{"active" if path==url else ""}">{icon(6 if i==10 else 3 if i==9 else i)}{label}</a>'
+        side+=f'<a href="{url}{("?board="+b) if b and path in ("/ai","/profile","/review","/crm") and url in ("/ai","/profile","/review","/crm") else ""}" class="{"active" if path==url else ""}">{icon(3 if i==11 else 6 if i==10 else 3 if i==9 else i)}{label}</a>'
     side+='''<footer>● Local only · Attio offline</footer><button onclick="localStorage.dark=document.documentElement.classList.toggle('dark')">THEME Switch theme</button></aside>
     <script>if(localStorage.dark==='true')document.documentElement.classList.add('dark')</script>'''
     side=side.replace('THEME',icon(9))
     if WRITE:side=side.replace('<footer>', '<footer style="color:#ffd68f">')
     if ACCESS:side=side.replace('Local only · Attio offline','Attio · live writes enabled' if WRITE else 'Attio · read only')
-    out=f'<small class="mono">SIGNALDESK 8.0.0 &nbsp; / &nbsp; SALES RESEARCH</small><div class="spread"><h1>{pages_title}</h1><button class="soft" onclick="window.print()">Print / PDF</button></div>'
+    out=f'<small class="mono">SIGNALDESK 8.1.0 &nbsp; / &nbsp; SALES RESEARCH</small><div class="spread"><h1>{pages_title}</h1><button class="soft" onclick="window.print()">Print / PDF</button></div>'
     side=side.replace('<small>WORKSPACE', '<button class="fold" aria-label="Toggle navigation" title="Toggle navigation" aria-expanded="true" onclick="this.setAttribute(&quot;aria-expanded&quot;,!document.body.classList.toggle(&quot;compact&quot;))"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16"/></svg></button><small>WORKSPACE')
     side=side.replace('</div><button class="fold"', '<button class="fold"').replace('</button><small>WORKSPACE','</button></div><small>WORKSPACE')
     approved=sum(x[1]=='APPROVED' for x in hist)
@@ -807,7 +809,8 @@ def page(path,args):
     if path=='/':out+=distribution8(latest,status,date.fromisoformat(now()[:10]))
     def selector():
         return '<form class="row"><label>Company'+select('board',boards,b)+'</label><button>Open</button></form>'
-    if path=='/priority':out+=ranking8(latest,status,date.fromisoformat(now()[:10]),args.get('band',''))
+    if path=='/inbox':out+=discovery81.view(sys.modules[__name__],boards,args,latest,status)
+    elif path=='/priority':out+=ranking8(latest,status,date.fromisoformat(now()[:10]),args.get('band',''))
     elif path=='/watch':
         out+=watch.view(scans,latest,pending)
     elif path=='/':
@@ -1007,7 +1010,7 @@ class Dashboard(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url=urlsplit(self.path)
-        if self.headers.get('Host')!=HOST or url.path not in ('/priority','/','/directory','/watch','/review','/analytics','/history','/ai','/profile','/crm','/report','/reports'):
+        if self.headers.get('Host')!=HOST or url.path not in ('/inbox','/priority','/','/directory','/watch','/review','/analytics','/history','/ai','/profile','/crm','/report','/reports'):
             return self.send_error(404)
         try:
             self.reply(page(url.path,{k:v[0] for k,v in parse_qs(url.query).items()}))
@@ -1025,7 +1028,8 @@ class Dashboard(BaseHTTPRequestHandler):
             board=fields['board'].strip().lower()
             if not re.fullmatch('[a-z0-9_-]{1,65}',board):raise ValueError('Check board slug.')
             with LOCK:
-                if self.path=='/watch':
+                if self.path=='/inbox':target=discovery81.action(sys.modules[__name__],board,fields)
+                elif self.path=='/watch':
                     target=watch.action(fields)
                 elif self.path=='/refresh':
                     item=fetch(board)
@@ -1076,6 +1080,8 @@ if __name__=='__main__':
     with ThreadingHTTPServer(('127.0.0.1',0),Dashboard) as server:
         HOST='127.0.0.1:'+str(server.server_port)
         print('Open http://'+HOST+'   |   Press Ctrl+C to stop.',flush=True)
+        discovery81.init(sys.modules[__name__])
+        threading.Thread(target=discovery81.loop,args=(sys.modules[__name__],),daemon=True).start()
         threading.Thread(target=watch.loop,daemon=True).start()
         webbrowser.open('http://'+HOST)
         try: server.serve_forever()
