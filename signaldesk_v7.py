@@ -1,4 +1,4 @@
-"""SignalDesk 7 Preview. Default simulation. --attio-read checks records. --attio-write enables confirmed updates."""
+"""SignalDesk 7.1 RC1. Default simulation. --attio-read checks records. --attio-write enables confirmed updates."""
 from contextlib import closing, contextmanager
 import hashlib, json, re, secrets, sqlite3, webbrowser, threading
 from datetime import date, datetime, timezone
@@ -395,12 +395,19 @@ def local6():
         c.execute('CREATE TABLE IF NOT EXISTS sync6 (id INTEGER PRIMARY KEY,stamp TEXT,board TEXT,mode TEXT,target TEXT,body TEXT)')
         return list(c.execute('SELECT stamp,board,mode,target,body FROM sync6 ORDER BY id DESC'))
 
+_sync_lock = threading.Lock()
+
 def api6(method,path,payload=None):
+    allowed = (method,path) in [('GET','attributes'),('POST','records/query')]
+    if not allowed and not (WRITE and method=='PUT' and re.fullmatch(r'records/[a-f0-9-]{36}',path)):
+        raise ValueError('Unexpected Attio operation.')
     if not ACCESS or (method=='PUT' and not WRITE):raise ValueError('Attio access disabled.')
     con=HTTPSConnection('api.attio.com',timeout=15)
     try:
         con.request(method,'/v2/objects/companies/'+path,None if payload is None else json.dumps(payload),{'Authorization':'Bearer '+ACCESS,'Content-Type':'application/json'})
         res=con.getresponse()
+        if res.status==403:raise ValueError('Attio refused access. Check Object Configuration and Records permissions.')
+        if res.status==401:raise ValueError('Attio rejected the token. Check your credentials locally.')
         if res.status!=200:raise ValueError(f'Attio returned HTTP {res.status}. Check permissions, fields and the company before retrying.')
         return json.loads(res.read())['data']
     finally:con.close()
@@ -417,8 +424,11 @@ def match6(domain):
     attrs={v['api_slug']:v for v in api6('GET','attributes')}
     for slug,typ in FIELDS.items():
         a=attrs.get(slug,{})
-        if a.get('type')!=typ or not a.get('is_writable') or a.get('is_archived') or a.get('is_multiselect'):
-            raise ValueError('Check writable single-value company attribute '+slug+' ('+typ+').')
+        if a.get('type')!=typ or (WRITE and not a.get('is_writable')) or a.get('is_unique') or a.get('is_archived') or a.get('is_multiselect'):
+            raise ValueError('Check non-unique, single-value company attribute '+slug+' ('+typ+').')
+    for slug in FIELDS:
+        if len(vals.get(slug,[]))>1:
+            raise ValueError('Unexpected multiple values for '+slug)
     name=(vals.get('name') or [{}])[0].get('value','Unnamed company')
     rid=str(uuid.UUID(hit['id']['record_id']))
     return name,rid,{s:vals[s][0]['value'] for s in FIELDS if vals.get(s)}
@@ -442,6 +452,10 @@ def plan6(b,domain,ref):
     return dict(domain=domain,board=b,mode='Attio' if ACCESS else 'Simulation',company=name,target=rid,old=old,new=new,report=ref)
 
 def send6(b,f):
+    with _sync_lock:
+        return _send_checked(b,f)
+
+def _send_checked(b,f):
     p=plan6(b,f['domain'],f.get('ref',''))
     if f.get('checked')!='yes' or key(p)!=f['digest'] or (p['report'] and f.get('ai')!='yes'):
         raise ValueError('Approval missing or data changed. Review a fresh comparison.')
@@ -450,7 +464,13 @@ def send6(b,f):
     if p['new']==p['old']:raise ValueError('Already up to date.')
     if ACCESS:
         if not WRITE or f.get('confirm')!='UPDATE '+p['domain']:raise ValueError('Live update disabled or confirmation incorrect.')
-        result=api6('PUT','records/'+p['target'],{'data':{'values':p['new']}})
+        changes={k:v for k,v in p['new'].items() if p['old'].get(k)!=v}
+        if not changes or set(p['new'])!=set(FIELDS):
+            raise ValueError('Check the SignalDesk field comparison.')
+        try:
+            result=api6('PUT','records/'+p['target'],{'data':{'values':changes}})
+        except (OSError,HTTPException,ValueError,KeyError) as err:
+            raise ValueError('Update status unknown. Check the record in Attio before retrying.') from err
         if result['id']['record_id']!=p['target'] or any(result['values'][s][0]['value']!=v for s,v in p['new'].items()):
             raise ValueError('Update unverified. Check Attio before retrying.')
     with db() as c:
@@ -458,7 +478,7 @@ def send6(b,f):
 
 def panel6(b,r,args):
     mode='Live updates enabled' if WRITE else 'Attio read only' if ACCESS else 'Simulation · no Attio connection'
-    out=f'<section id="sync"><h2>Attio field comparison</h2><p>{mode}</p>'
+    out=f'<section id="sync"><h2>Attio field comparison</h2><small>SignalDesk 7.1 RC1</small><p>{mode}</p>'
     last=next((x for x in local6() if x[1]==b and x[2]==('Attio' if ACCESS else 'Simulation')),None)
     if last:
         out+='<p><strong>'+('Last confirmed Attio update' if ACCESS else 'Last simulation saved locally · Nothing sent')+'</strong> · '+fmt(last[0])+'</p>'
