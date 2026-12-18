@@ -1,5 +1,8 @@
-# SignalDesk 8.2.0
-[Release notes](RELEASE-v8.2.0.md) · [Attio setup](START-7.1.txt) · [7.1 live pilot](RELEASE-v7.1.0.md)
+# SignalDesk 8.3.0
+[Release notes](RELEASE-v8.3.0.md) · [Attio setup](START-7.1.txt) · [7.1 live pilot](RELEASE-v7.1.0.md)
+
+
+8.3.0 — Open AI Intelligence Centre and select a researched account. The local rules explain priority and suggest a question. ChatGPT review is optional and manual. See RELEASE-v8.3.0.md.
 
 Read [the Windows quick start](START-HERE.txt) for batch research, scheduling, trend comparisons and activity logs.
 
@@ -9,7 +12,7 @@ A sales rep sees four vacancies on a prospect’s careers page. Which are recent
 
 SignalDesk groups sales postings, explains the hiring score and shows the proposed CRM changes side by side. A reviewer decides what to save. Hiring activity alone cannot establish buying intent.
 
-**Project by Yasir Abbas** · Independent Python portfolio prototype · Version 8.2.0
+**Project by Yasir Abbas** · Independent Python portfolio prototype · Version 8.3.0
 
 | Capability | Status |
 | --- | --- |

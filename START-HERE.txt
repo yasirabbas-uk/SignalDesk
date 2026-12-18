@@ -1,4 +1,7 @@
-SignalDesk 8.2.0 | Windows | Python 3.11 or newer
+SignalDesk 8.3.0 | Windows | Python 3.11 or newer
+
+8.3.0 — Open AI Intelligence Centre and select a researched account. The local rules explain priority and suggest a question. ChatGPT review is optional and manual. See RELEASE-v8.3.0.md.
+
 
 Open a terminal in the project folder. Use Python 3.11 or later.
 Run the commands below to test and start CRM simulation.

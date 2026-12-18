@@ -13,7 +13,7 @@ class ProductViews(unittest.TestCase):
         demo.seed()
         for path in ('/','/watch','/analytics','/crm','/review','/profile','/ai','/history','/reports'):
             html=d.page(path,{})
-            self.assertIn("8.2.0",html)
+            self.assertIn("8.3.0",html)
             self.assertIn("Switch theme",html)
         self.assertIn('Hiring / 35',d.page('/',{}))
         self.assertIn('Select all to replace',d.page('/review',{}))

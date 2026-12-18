@@ -1,4 +1,4 @@
-"""SignalDesk 8.2.0. Default simulation. --attio-read checks records. --attio-write enables confirmed updates."""
+"""SignalDesk 8.3.0. Default simulation. --attio-read checks records. --attio-write enables confirmed updates."""
 from contextlib import closing, contextmanager
 import discovery81, alerts82
 import hashlib, json, re, secrets, sqlite3, webbrowser, threading
@@ -322,6 +322,7 @@ def brief(x,scans):
     return out+'</section>'
 
 from scoring8 import evaluate
+import intelligence83
 
 BANDS8 = [('High',70,'70–100','#19866e'),('Medium',40,'40–69','#cf821d'),
           ('Low',1,'1–39','#507ad3'),('Insufficient evidence',0,'0','#8993a8')]
@@ -722,7 +723,7 @@ CSS+="""
 """
 def panel6(b,r,args):
     mode='Live updates enabled' if WRITE else 'Attio read only' if ACCESS else 'Simulation · no Attio connection'
-    out=f'<section id="sync"><h2>Attio field comparison</h2><small>SignalDesk 8.2.0</small><p>{mode}</p>'
+    out=f'<section id="sync"><h2>Attio field comparison</h2><small>SignalDesk 8.3.0</small><p>{mode}</p>'
     last=next((x for x in local6() if x[1]==b and x[2]==('Attio' if ACCESS else 'Simulation')),None)
     if last:
         out+='<p><strong>'+('Last confirmed Attio update' if ACCESS else 'Last simulation saved locally · Nothing sent')+'</strong> · '+fmt(last[0])+'</p>'
@@ -805,7 +806,7 @@ def page(path,args):
     side=side.replace('THEME',icon(9))
     if WRITE:side=side.replace('<footer>', '<footer style="color:#ffd68f">')
     if ACCESS:side=side.replace('Local only · Attio offline','Attio · live writes enabled' if WRITE else 'Attio · read only')
-    out=f'<small class="mono">SIGNALDESK 8.2.0 &nbsp; / &nbsp; SALES RESEARCH</small><div class="spread"><h1>{pages_title}</h1><button class="soft" onclick="window.print()">Print / PDF</button></div>'
+    out=f'<small class="mono">SIGNALDESK 8.3.0 &nbsp; / &nbsp; SALES RESEARCH</small><div class="spread"><h1>{pages_title}</h1><button class="soft" onclick="window.print()">Print / PDF</button></div>'
     side=side.replace('<small>WORKSPACE', '<button class="fold" aria-label="Toggle navigation" title="Toggle navigation" aria-expanded="true" onclick="this.setAttribute(&quot;aria-expanded&quot;,!document.body.classList.toggle(&quot;compact&quot;))"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16"/></svg></button><small>WORKSPACE')
     side=side.replace('</div><button class="fold"', '<button class="fold"').replace('</button><small>WORKSPACE','</button></div><small>WORKSPACE')
     approved=sum(x[1]=='APPROVED' for x in hist)
@@ -932,12 +933,14 @@ def page(path,args):
         out+='<section><h2>Research brief</h2><p>Use ChatGPT manually. Saving a report keeps it local and leaves the review decision unchanged.</p>'
         if not r:out+='<a href="/review">Research a board first</a></section>'
         else:
-            out+=selector()+f'''<div class="writing"><div><h3>1 · Check the evidence</h3><p>Copy the prompt for {e(brand(b))} into ChatGPT.</p>
-            <textarea id="prompt" readonly style="height:230px">{e(prompt(r))}</textarea>
+            info,ask,digest83=intelligence83.create(sys.modules[__name__],r,status(b),scans)
+            out+=selector()+'</section>'+intelligence83.render(info,brand(b),fictional(b))
+            out+=f'''<section><h2>Optional ChatGPT review</h2><p>Check the text for sensitive details before sharing externally. Only share authorised content.</p><div class="writing"><div><h3>1 · Check the evidence</h3><p>Copy the prompt for {e(brand(b))} into ChatGPT.</p>
+            <textarea id="prompt" readonly style="height:230px">{e(ask)}</textarea>
             <button onclick="copyPrompt(this)">Copy prompt</button>
             <script>async function copyPrompt(btn){{const t=document.getElementById('prompt');try{{await navigator.clipboard.writeText(t.value);btn.textContent='Copied'}}catch{{t.select();btn.textContent='Press Ctrl+C'}}}}</script>
             </div><div><h3>2 · Review the response</h3><p>Check the sources and separate facts from hypotheses.</p>
-            <form method="post" action="/note">{hidden(board=b,token=TOKEN,digest=key(r))}
+            <form method="post" action="/note">{hidden(board=b,token=TOKEN,digest=digest83)}
             <label><textarea aria-label="Reviewed report" placeholder="Paste the reviewed report here, including its source links." name="content" required maxlength="20000" style="height:230px"></textarea></label>
             <button>Save report locally</button></form></div></div></section><h2>Saved AI Reports · {e(brand(b))}</h2>'''
             saved=[x for x in notes() if x[1]==b]
@@ -1052,8 +1055,9 @@ class Dashboard(BaseHTTPRequestHandler):
                 elif self.path in ('/signal','/stage','/archive'):
                     target=submit5(self.path,board,fields)
                 elif self.path=='/note':
-                    r=state()[2].get(board)
-                    if not r or key(r)!=fields['digest']:return self.reply('Snapshot changed. Reload the brief.',409)
+                    saved_scans,_,current,decisions,waiting,_=state()
+                    r=current.get(board)
+                    if not r or intelligence83.create(sys.modules[__name__],r,'Pending' if board in waiting else decisions[board][0],saved_scans)[2]!=fields['digest']:return self.reply('Snapshot changed. Reload the brief.',409)
                     content=fields['content'].strip()
                     if not content or len(content)>20000:raise ValueError('Check report length.')
                     notes()
