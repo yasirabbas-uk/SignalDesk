@@ -77,8 +77,8 @@ def health(c,d):
     rows=''
     def due(t):
         return ('Overdue · ' if t<time.time()-120 else '')+datetime.fromtimestamp(t,timezone.utc).strftime('%d %b %H:%M')
-    for b,status,t in c.execute('SELECT board,status,due FROM feeds81'):
-        rows+=d.line(e(d.brand(b)),'RSS / Atom',e(status),due(t))
+    for b,status,t,url in c.execute('SELECT board,status,due,url FROM feeds81'):
+        rows+=d.line(e(d.brand(b)),e(d.discovery81.source_label(b,url)),e(status),due(t))
     for b,h,t in c.execute('SELECT board,hours,due FROM watch7'):
         last=c.execute('SELECT stamp,result FROM activity7 WHERE board=? ORDER BY rowid DESC LIMIT 1',(b,)).fetchone()
         rows+=d.line(e(d.brand(b)),'Hiring',e(d.fmt(last[0])+' · '+last[1]) if last else 'Waiting for first check',due(t) if h else 'Manual')

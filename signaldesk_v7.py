@@ -1,4 +1,4 @@
-"""SignalDesk 8.4.0. Default simulation. --attio-read checks records. --attio-write enables confirmed updates."""
+"""SignalDesk 8.6.0. Default simulation. --attio-read checks records. --attio-write enables confirmed updates."""
 from contextlib import closing, contextmanager
 import discovery81, alerts82
 import hashlib, json, re, secrets, sqlite3, webbrowser, threading
@@ -744,7 +744,7 @@ CSS+="""
 """
 def panel6(b,r,args):
     mode='Live updates enabled' if WRITE else 'Attio read only' if ACCESS else 'Simulation · no Attio connection'
-    out=f'<section id="sync"><h2>Attio field comparison</h2><small>SignalDesk 8.4.0</small><p>{mode}</p>'
+    out=f'<section id="sync"><h2>Attio field comparison</h2><small>SignalDesk 8.6.0</small><p>{mode}</p>'
     last=next((x for x in local6() if x[1]==b and x[2]==('Attio' if ACCESS else 'Simulation')),None)
     if last:
         out+='<p><strong>'+('Last confirmed Attio update' if ACCESS else 'Last simulation saved locally · Nothing sent')+'</strong> · '+fmt(last[0])+'</p>'
@@ -831,7 +831,7 @@ def page(path,args):
     side=side.replace('THEME',icon(9))
     if WRITE:side=side.replace('<footer>', '<footer style="color:#ffd68f">')
     if ACCESS:side=side.replace('Local only · Attio offline','Attio · live writes enabled' if WRITE else 'Attio · read only')
-    out=f'<small class="mono">SIGNALDESK 8.4.0 &nbsp; / &nbsp; SALES RESEARCH</small><div class="spread"><h1>{pages_title}</h1><button class="soft" onclick="window.print()">Print / PDF</button></div>'
+    out=f'<small class="mono">SIGNALDESK 8.6.0 &nbsp; / &nbsp; SALES RESEARCH</small><div class="spread"><h1>{pages_title}</h1><button class="soft" onclick="window.print()">Print / PDF</button></div>'
     side=side.replace('<small>WORKSPACE', '<button class="fold" aria-label="Toggle navigation" title="Toggle navigation" aria-expanded="true" onclick="this.setAttribute(&quot;aria-expanded&quot;,!document.body.classList.toggle(&quot;compact&quot;))"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16"/></svg></button><small>WORKSPACE')
     side=side.replace('</div><button class="fold"', '<button class="fold"').replace('</button><small>WORKSPACE','</button></div><small>WORKSPACE')
     approved=sum(x[1]=='APPROVED' for x in hist)
