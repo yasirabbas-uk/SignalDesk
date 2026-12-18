@@ -1,6 +1,8 @@
-# SignalDesk 8.3.0
-[Release notes](RELEASE-v8.3.0.md) · [Attio setup](START-7.1.txt) · [7.1 live pilot](RELEASE-v7.1.0.md)
+# SignalDesk 8.4.0
+[Release notes](RELEASE-v8.4.0.md) · [Attio setup](START-7.1.txt) · [7.1 live pilot](RELEASE-v7.1.0.md)
 
+
+8.4.0 — Review older reports against current evidence before CRM use. See RELEASE-v8.4.0.md.
 
 8.3.0 — Open AI Intelligence Centre and select a researched account. The local rules explain priority and suggest a question. ChatGPT review is optional and manual. See RELEASE-v8.3.0.md.
 

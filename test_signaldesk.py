@@ -19,7 +19,7 @@ class Workflow(unittest.TestCase):
         r = demo.sample()
         self.assertEqual((r['n'],r['points']), (3,35))
         self.assertEqual(d.report('x',r['day'],r['rows'][1:])['points'],0)
-        r['rows'][0]['date']='2026-11-14'
+        r['rows'][0]['date']=str(d.date.fromisoformat(r['day'])-demo.timedelta(days=31))
         self.assertEqual(d.report('x',r['day'],r['rows'])['points'],20)
 
     def test_repeat_seed(self):

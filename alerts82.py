@@ -21,7 +21,7 @@ def sample(d):
         _,_,latest,prior,pending,_=d.state()
         stamp=d.now()
         today=date.fromisoformat(stamp[:10])
-        values={b:d.events5(b) for b in latest}
+        values=d.batch84(latest)
         with d.db() as c:
             c.execute('BEGIN IMMEDIATE')
             gain,horizon,news=c.execute('SELECT gain,horizon,news FROM prefs82').fetchone()

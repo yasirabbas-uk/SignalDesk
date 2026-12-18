@@ -13,9 +13,10 @@ class Preview(unittest.TestCase):
         d.submit5('/stage',self.b,dict(checked='yes',digest=d.key(d.preview5(self.b))))
         self.r=d.state()[2][self.b]
         d.notes()
+        version=d.report_version(self.r)
         with d.db() as c:
             for note in ('First research brief','Second research brief'):
-                c.execute('INSERT INTO intelligence_v4 VALUES(?,?,?,?)',(d.now(),self.b,d.key(self.r),note))
+                c.execute('INSERT INTO intelligence_v4 VALUES(?,?,?,?)',(d.now(),self.b,version,note))
         self.a,self.bref=map(d.key,d.notes())
         d.send6(self.b,self.form(self.a))
 

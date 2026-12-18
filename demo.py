@@ -3,7 +3,7 @@ from datetime import date, timedelta
 import signaldesk_v7 as desk
 
 def sample():
-    day = date(2026, 12, 15)
+    day = date.fromisoformat(desk.now()[:10])-timedelta(days=2)
     titles = ['Account Executive', 'Sales Development Representative',
               'Business Development Representative', 'Account Executive, EMEA']
     rows = []

@@ -3,6 +3,7 @@ import tempfile, shutil, subprocess, sys
 from pathlib import Path
 
 def seed():
+    from datetime import date
     import preview72
     import signaldesk_v7 as d
     preview72.seed()
@@ -15,6 +16,7 @@ def seed():
         ('lumora','Expansion','2026-12-12','Fictional regional office announcement'),
         ('northbay','Sales leadership change','2026-12-08','Fictional appointment of sales director'),
         ('kitepath','Expansion','2026-08-01','Fictional older office announcement')]:
+        day=str(date.fromisoformat(d.now()[:10])+(date.fromisoformat(day)-date(2026,12,17)))
         d.submit5('/signal','sd_demo_'+name,dict(kind=kind,day=day,summary=text,url='https://'+name+'.example/'+day))
 
 if __name__=='__main__':

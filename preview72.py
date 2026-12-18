@@ -11,7 +11,7 @@ def seed():
         ('northbay',5,6,38),('kitepath',2,4,3),('dayleaf',1,5,19)]):
         b='sd_demo_'+name
         if b in existing:continue
-        day=date(2026,12,17)-timedelta(days=i//2)
+        day=date.fromisoformat(desk.now()[:10])-timedelta(days=i//2)
         for previous in (True,False):
             when=day-timedelta(days=7 if previous else 0)
             eligible=[10,11,7,4,3,1][i] if previous else n

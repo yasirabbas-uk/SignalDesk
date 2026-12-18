@@ -1,4 +1,4 @@
-"""SignalDesk 8.3.0. Default simulation. --attio-read checks records. --attio-write enables confirmed updates."""
+"""SignalDesk 8.4.0. Default simulation. --attio-read checks records. --attio-write enables confirmed updates."""
 from contextlib import closing, contextmanager
 import discovery81, alerts82
 import hashlib, json, re, secrets, sqlite3, webbrowser, threading
@@ -107,6 +107,7 @@ def state():
             r=json.loads(body)
             if kind=='SCAN': scans.append((stamp,r))
             else: history.append((stamp,kind,r))
+    history.reverse()  # Highest log ID wins timestamp ties.
     history.sort(key=lambda x:x[0],reverse=True)
     latest={r['board']:r for _,r in scans}
     prior={r['board']:(status,r) for _,status,r in reversed(history) if status!='SUPERSEDED'}
@@ -300,7 +301,7 @@ def cited(text, urls):
 
 def brief(x,scans):
     stamp,b,version,content=x
-    snap=next((v for _,v in reversed(scans) if v['board']==b and key(v)==version),None)
+    snap=next((v for _,v in reversed(scans) if v['board']==b and key(v)==version.split('.')[0]),None)
     out=f'<section class="brief"><small>SIGNALDESK / RESEARCH REPORT · {fmt(stamp)}</small><h2>{e(brand(b))}</h2>'
     board_url=BASE+b+'/jobs'
     urls={g['posts'][0][2] for g in snap['rows']} if snap else set()
@@ -334,10 +335,11 @@ def chip8(total):
     label,_,_,colour=band8(total)
     return f'<small style="display:inline-block;font-weight:650;color:inherit"><span style="color:{colour}">●</span> {label}</small>'
 
-def distribution8(latest,status,today,selected=''):
+def distribution8(latest,status,today,selected='',values=None):
+    if values is None:values=batch84(latest)
     html=''
     for demo,title in [(False,'Researched accounts'),(True,'Fictional examples')]:
-        totals=[evaluate(scan,events5(b),today)[0] for b,scan in latest.items()
+        totals=[evaluate(scan,values[b],today)[0] for b,scan in latest.items()
                 if bool(fictional(b))==demo and status(b).upper()!='REJECTED']
         if not totals:continue
         blocks=''
@@ -409,14 +411,15 @@ def ranking8(latest, status, today, selected=''):
     One announcement can support several categories. Check each claim independently.</p>
     <p>CRM evaluation 20 · Revenue operations 12 · Technology adoption 10 · Funding 10 · Sales leadership change 8 · Expansion 5.</p>
     <p>Weights are provisional. The score stays local. Active evidence may still appear in an approved CRM preview even after it expires for ranking.</p></details></section>'''
-    out+=distribution8(latest,status,today,selected)+'<div id="ranked"></div>'
+    values=batch84(latest)
+    out+=distribution8(latest,status,today,selected,values)+'<div id="ranked"></div>'
     if selected:out+=f'<p>Showing {selected} · <a href="/priority">Clear filter</a></p>'
     for demo,title in [(False,'Researched accounts'),(True,'Fictional examples')]:
         rows=[]
         available=False
         for b,scan in latest.items():
             if bool(fictional(b))!=demo or status(b).upper()=='REJECTED':continue
-            total,parts=evaluate(scan,events5(b),today)
+            total,parts=evaluate(scan,values[b],today)
             available=True
             if selected and band8(total)[0]!=selected:continue
             reasons=' · '.join(k for k,n,_,_ in parts if n) or 'No qualifying evidence'
@@ -430,6 +433,21 @@ def ranking8(latest, status, today, selected=''):
         elif not demo and not selected:
             out+='<section><h2>Researched accounts</h2><a href="/review">Research a board to start ranking →</a></section>'
     return out
+
+def report_version(r):
+    b=r['board']
+    events=events5(b)
+    today=date.fromisoformat(now()[:10])
+    eligible=[g['date'] for g in r['rows'] if 0<=(today-date.fromisoformat(g['date'])).days<=90]
+    return key(r)+'.'+key([state()[3].get(b),events,evaluate(r,events,today),eligible])
+
+def batch84(latest):
+    values={b:[] for b in latest}
+    with db() as c:
+        c.execute('CREATE TABLE IF NOT EXISTS signals5 (id INTEGER PRIMARY KEY,board TEXT,kind TEXT,day TEXT,summary TEXT,url TEXT,active INTEGER DEFAULT 1)')
+        for row in c.execute('SELECT board,id,kind,day,summary,url FROM signals5 WHERE active=1 ORDER BY day DESC,id DESC'):
+            if row[0] in values:values[row[0]].append(row[1:])
+    return values
 
 def events5(b):
     with db() as c:
@@ -476,7 +494,10 @@ def submit5(path,b,f):
             k,d,t,u=f['kind'],date.fromisoformat(f['day']),f['summary'].strip(),f['url'].strip()
             loc=urlsplit(u)
             if k not in KINDS or d.isoformat()>now()[:10] or not 5<=len(t)<=800 or not u.startswith('https://') or not loc.hostname or loc.username or re.search(r'[\s\\]',u):raise ValueError('Check event date, summary and HTTPS source.')
-            c.execute('INSERT INTO signals5(board,kind,day,summary,url) VALUES(?,?,?,?,?)',(b,k,d.isoformat(),t,u))
+            values=(b,k,d.isoformat(),t,u)
+            c.execute('BEGIN IMMEDIATE')
+            if not c.execute('SELECT 1 FROM signals5 WHERE active=1 AND board=? AND kind=? AND day=? AND summary=? AND url=?',values).fetchone():
+                c.execute('INSERT INTO signals5(board,kind,day,summary,url) VALUES(?,?,?,?,?)',values)
     return '/profile?board='+b+'#signals'
 
 import sys, getpass, uuid
@@ -559,7 +580,7 @@ def plan6(b,domain,ref):
     when=next(t for t,k,v in hist if v['board']==b and k=='APPROVED')
     text=json.dumps(dict(obj,**{'Total sales groups':len(r['rows']),'Research approved UTC':when}),ensure_ascii=False,indent=2)
     if ref:
-        x=next((x for x in notes() if x[1]==b and key(x)==ref and x[2]==key(r)),None)
+        x=next((x for x in notes() if x[1]==b and key(x)==ref and x[2]==report_version(r)),None)
         if not x:raise ValueError('Choose a report for this snapshot.')
         text+='\n\nAI-assisted report · hypotheses require verification\n'+x[3]
     new=dict(zip(FIELDS,[r['points'],r['n'],text]))
@@ -723,14 +744,18 @@ CSS+="""
 """
 def panel6(b,r,args):
     mode='Live updates enabled' if WRITE else 'Attio read only' if ACCESS else 'Simulation · no Attio connection'
-    out=f'<section id="sync"><h2>Attio field comparison</h2><small>SignalDesk 8.3.0</small><p>{mode}</p>'
+    out=f'<section id="sync"><h2>Attio field comparison</h2><small>SignalDesk 8.4.0</small><p>{mode}</p>'
     last=next((x for x in local6() if x[1]==b and x[2]==('Attio' if ACCESS else 'Simulation')),None)
     if last:
         out+='<p><strong>'+('Last confirmed Attio update' if ACCESS else 'Last simulation saved locally · Nothing sent')+'</strong> · '+fmt(last[0])+'</p>'
     out+='<details><summary>How to connect later</summary><p>Use a test workspace with an existing company and three dedicated single-value company attributes. Set their API slugs and types as shown below.</p><pre>signaldesk_hiring_score  number\nsignaldesk_eligible_groups  number\nsignaldesk_research  text</pre><p>Use object_configuration:read and record_permission:read for comparison. Start with python signaldesk_v7.py --attio-read and enter the token in the terminal. Keep it private. Only use --attio-write with record_permission:read-write when ready to replace the displayed values. If an update times out, compare again before retrying.</p></details>'
     opts={'':'Exclude AI content'}
-    for x in notes():
-        if x[1]==b and x[2]==key(r):opts[key(x)]=fmt(x[0])+' · '+label6(x)
+    version=report_version(r)
+    reports=[x for x in notes() if x[1]==b]
+    if any(x[2]!=version for x in reports):
+        out+='<p>Older reports remain available in Saved AI Reports. Review current evidence and save a fresh report for CRM use.</p>'
+    for x in reports:
+        if x[2]==version:opts[key(x)]=fmt(x[0])+' · '+label6(x)
     domain=args.get('domain',b[8:]+'.example' if b.startswith('sd_demo_') else {'fablepeak':'fablepeak.example','stripe':'stripe.com','launchdarkly':'launchdarkly.com'}.get(b,''))
     ref=args.get('ref','')
     out+=f'''<form action="/crm#sync" class="row">{hidden(board=b,compare='1')}
@@ -806,7 +831,7 @@ def page(path,args):
     side=side.replace('THEME',icon(9))
     if WRITE:side=side.replace('<footer>', '<footer style="color:#ffd68f">')
     if ACCESS:side=side.replace('Local only · Attio offline','Attio · live writes enabled' if WRITE else 'Attio · read only')
-    out=f'<small class="mono">SIGNALDESK 8.3.0 &nbsp; / &nbsp; SALES RESEARCH</small><div class="spread"><h1>{pages_title}</h1><button class="soft" onclick="window.print()">Print / PDF</button></div>'
+    out=f'<small class="mono">SIGNALDESK 8.4.0 &nbsp; / &nbsp; SALES RESEARCH</small><div class="spread"><h1>{pages_title}</h1><button class="soft" onclick="window.print()">Print / PDF</button></div>'
     side=side.replace('<small>WORKSPACE', '<button class="fold" aria-label="Toggle navigation" title="Toggle navigation" aria-expanded="true" onclick="this.setAttribute(&quot;aria-expanded&quot;,!document.body.classList.toggle(&quot;compact&quot;))"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16"/></svg></button><small>WORKSPACE')
     side=side.replace('</div><button class="fold"', '<button class="fold"').replace('</button><small>WORKSPACE','</button></div><small>WORKSPACE')
     approved=sum(x[1]=='APPROVED' for x in hist)
@@ -1062,7 +1087,7 @@ class Dashboard(BaseHTTPRequestHandler):
                     if not content or len(content)>20000:raise ValueError('Check report length.')
                     notes()
                     with db() as con:
-                        con.execute('INSERT INTO intelligence_v4 VALUES(?,?,?,?)',(now(),board,key(r),content))
+                        con.execute('INSERT INTO intelligence_v4 VALUES(?,?,?,?)',(now(),board,report_version(r),content))
                     target='/ai?board='+board
                 elif self.path=='/correct':
                     correct_action(board,fields)

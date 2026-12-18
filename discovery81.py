@@ -34,7 +34,7 @@ def download(url):
         return response.read(1500001)
     finally:conn.close()
 
-def parse(raw,url,today):
+def parse(raw,url,today,skipped=None):
     if len(raw)>1500000:raise ValueError('Feed too large.')
     text=raw.decode('utf-8-sig')
     if re.search('<!DOCTYPE|<!ENTITY|\x00',text,re.I):raise ValueError('Unsupported XML.')
@@ -46,6 +46,7 @@ def parse(raw,url,today):
         title=' '.join((item.findtext('title') or '').split())
         stamp=item.findtext('pubDate') or item.findtext('published') or item.findtext('date')
         href=next((l.get('href') or l.text for l in item.findall('link') if l.get('rel','alternate')=='alternate'),None)
+        if not stamp and item.tag=="entry" and item.findtext("updated") and skipped is not None:skipped.append(1)
         if not stamp or not href or not 5<=len(title)<=400:continue
         try:
             try: dt=datetime.fromisoformat(stamp.strip())
@@ -61,10 +62,16 @@ def parse(raw,url,today):
 
 def init(d):
     with d.db() as c:
-        c.executescript("""
-        CREATE TABLE IF NOT EXISTS feeds81(board TEXT PRIMARY KEY,url TEXT, due REAL, status TEXT);
-        CREATE TABLE IF NOT EXISTS inbox81(id INTEGER PRIMARY KEY, board TEXT,kind TEXT,day TEXT,title TEXT,url TEXT,feed TEXT,identity TEXT,headline TEXT,state TEXT DEFAULT 'Pending',stamp TEXT, UNIQUE(board,kind,identity),UNIQUE(board,kind,headline));
-        """)
+        c.execute('BEGIN IMMEDIATE')
+        c.execute('CREATE TABLE IF NOT EXISTS feeds81(board TEXT PRIMARY KEY,url TEXT, due REAL, status TEXT)')
+        schema="CREATE TABLE IF NOT EXISTS inbox81(id INTEGER PRIMARY KEY, board TEXT,kind TEXT,day TEXT,title TEXT,url TEXT,feed TEXT,identity TEXT,headline TEXT,state TEXT DEFAULT 'Pending',stamp TEXT, UNIQUE(board,kind,identity),UNIQUE(board,kind,headline,day))"
+        c.execute(schema)
+        old=c.execute("SELECT sql FROM sqlite_master WHERE name='inbox81'").fetchone()[0]
+        if 'unique(board,kind,headline)' in ''.join(old.lower().split()):
+            c.execute('ALTER TABLE inbox81 RENAME TO inbox81_old84')
+            c.execute(schema)
+            c.execute('INSERT INTO inbox81 SELECT * FROM inbox81_old84')
+            c.execute('DROP TABLE inbox81_old84')
 
 def ingest(c,b,url,raw,today):
     count=0
@@ -85,7 +92,8 @@ def scan(d,b):
         url=row[0]
         try:
             raw=download(url)
-            records=list(parse(raw,url,date.fromisoformat(d.now()[:10])))
+            skipped=[]
+            records=list(parse(raw,url,date.fromisoformat(d.now()[:10]),skipped))
         except (ValueError,ET.ParseError,OSError,http.client.HTTPException,OverflowError):
             raw=None
         with d.db() as c:
@@ -95,6 +103,7 @@ def scan(d,b):
             if raw is not None:
                 n=ingest(c,b,url,raw,date.fromisoformat(d.now()[:10]))
                 result=f'{len(records)} matching signals · {n} new'
+                if skipped:result+=f' · Atom entries skipped (update date only) · {len(skipped)}'
             c.execute('UPDATE feeds81 SET due=?,status=? WHERE board=?',(time.time()+21600,d.now()[:16]+' UTC · '+result,b))
 
 def loop(d):
