@@ -1,4 +1,4 @@
-SignalDesk 8.1.0 | Windows | Python 3.11 or newer
+SignalDesk 8.2.0 | Windows | Python 3.11 or newer
 
 Open a terminal in the project folder. Use Python 3.11 or later.
 Run the commands below to test and start CRM simulation.
@@ -38,3 +38,7 @@ Scope
 Direct public HTTPS feeds only, no redirects, private addresses, URL credentials or query strings. Use a public feed URL without secrets. UTF-8 XML up to 1.5 MB. Items require a publication date and link. English headline rules flag funding, sales leadership and expansion within 90 days. Missed and incorrect matches are possible. Check the publisher, company, date, category and original source before approval. Correct the summary and event date if needed. Reject incorrect categories. Repeated URLs or normalised titles per company and category are suppressed, including previously rejected items. Reworded stories on other sites may still appear. One category scores once. Approval adds local evidence which may appear in a subsequent CRM preview. No automatic writes to Attio.
 
 For a temporary demo run python preview81.py. Preview subscriptions and decisions do not carry over.
+
+Version 8.2 alerts
+Choose Alerts, then Alert preferences. The defaults are a one-point increase, seven days of advance warning and new announcement alerts. Changes apply to future alerts. The first observation establishes a baseline. Daily snapshots use UTC. Keep the app running and refresh to see updates. No emails are sent.
+For the new temporary demo use python preview82.py. Stop the normal server first. Demo changes disappear on exit.

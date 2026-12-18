@@ -195,7 +195,7 @@ def view(d,boards,args,latest,review_status):
             after=d.evaluate(latest[b],events+[(0,k,day,title,url)],today)[0]
             change=f'+{after-before}' if after>before else 'No change'
             impact=f'{before} → {after}/100 · {change}'
-        out+=f'''<section class="note"><div class="spread"><a href="{profile}">{name} ↗</a>
+        out+=f'''<section id="story-{i}" class="note"><div class="spread"><a href="{profile}">{name} ↗</a>
         <strong>{esc(k)}</strong> {d.badge('Pending')}</div>
         <h2>{esc(title)}</h2><div class="spread"><small>Published {day} · {source}</small><strong>Projected priority · {impact}</strong></div>
         <details><summary>Review announcement</summary>

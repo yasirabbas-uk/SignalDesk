@@ -1,6 +1,6 @@
-"""SignalDesk 8.1.0. Default simulation. --attio-read checks records. --attio-write enables confirmed updates."""
+"""SignalDesk 8.2.0. Default simulation. --attio-read checks records. --attio-write enables confirmed updates."""
 from contextlib import closing, contextmanager
-import discovery81
+import discovery81, alerts82
 import hashlib, json, re, secrets, sqlite3, webbrowser, threading
 from datetime import date, datetime, timezone
 from html import escape as e
@@ -591,6 +591,7 @@ def _send_checked(b,f):
         c.execute('INSERT INTO sync6(stamp,board,mode,target,body) VALUES(?,?,?,?,?)',(now(),b,p['mode'],p['target'],json.dumps(p['new'])))
 
 def icon(i):
+    if i==12:return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4zM10 21h4M12 1v2"/></svg>' 
     paths=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M5 3h14v18l-7-5-7 5z','M3 21h18M5 21V4h10v17M15 10h5v11M9 8h2M9 12h2M9 16h2','M3 5h7l3 3h8v12H3z','M10 13l4-4M7 10l-2 2a5 5 0 0 0 7 7l2-2M10 7l2-2a5 5 0 0 1 7 7l-2 2','M4 4h16v16H4z M8 12l3 3 5-6','M4 20V12M11 20V4M18 20V9','M10 3Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 3ZM19 2V8M16 5h6','M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l4 2','M20 15A9 9 0 0 1 9 3A9 9 0 1 0 20 15Z']
     return f'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="{paths[i]}"/></svg>'
 
@@ -721,7 +722,7 @@ CSS+="""
 """
 def panel6(b,r,args):
     mode='Live updates enabled' if WRITE else 'Attio read only' if ACCESS else 'Simulation · no Attio connection'
-    out=f'<section id="sync"><h2>Attio field comparison</h2><small>SignalDesk 8.1.0</small><p>{mode}</p>'
+    out=f'<section id="sync"><h2>Attio field comparison</h2><small>SignalDesk 8.2.0</small><p>{mode}</p>'
     last=next((x for x in local6() if x[1]==b and x[2]==('Attio' if ACCESS else 'Simulation')),None)
     if last:
         out+='<p><strong>'+('Last confirmed Attio update' if ACCESS else 'Last simulation saved locally · Nothing sent')+'</strong> · '+fmt(last[0])+'</p>'
@@ -785,19 +786,26 @@ def page(path,args):
     pages['/directory']='Directory'
     pages['/priority']='Research priority'
     pages['/inbox']='Signal inbox'
+    if path=='/alerts':alerts82.sample(sys.modules[__name__])
+    pages['/alerts']='Alerts'
     pages_title=pages.get(path,"Report")
     side="""<aside><div class="logo"><svg width="29" height="29" viewBox="0 0 32 32" fill="none"><path d="M3 24V15M11 24V8M19 24V13M27 24V4" stroke="#76e2cb" stroke-width="5" stroke-linecap="round"/></svg>SignalDesk</div><small>WORKSPACE</small>"""
-    for i in (0,10,9,1,2,5,11,7,3,4,6,8):
+    for i in (0,12,10,9,1,2,5,11,7,3,4,6,8):
         url,label=list(pages.items())[i]
+        if i==12:
+            with db() as c:
+                if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='alerts82'").fetchone():
+                    unread=c.execute("SELECT count(*) FROM alerts82 WHERE seen=0").fetchone()[0]
+                    if unread:label+=f'<span class="count82">{unread}</span>'
         if i==5:side+='<small>RESEARCH</small>'
         if i==4:side+='<small>OPERATIONS</small>'
-        side+=f'<a href="{url}{("?board="+b) if b and path in ("/ai","/profile","/review","/crm") and url in ("/ai","/profile","/review","/crm") else ""}" class="{"active" if path==url else ""}">{icon(3 if i==11 else 6 if i==10 else 3 if i==9 else i)}{label}</a>'
+        side+=f'<a href="{url}{("?board="+b) if b and path in ("/ai","/profile","/review","/crm") and url in ("/ai","/profile","/review","/crm") else ""}" class="{"active" if path==url else ""}">{icon(12 if i==12 else 3 if i==11 else 6 if i==10 else 3 if i==9 else i)}{label}</a>'
     side+='''<footer>● Local only · Attio offline</footer><button onclick="localStorage.dark=document.documentElement.classList.toggle('dark')">THEME Switch theme</button></aside>
     <script>if(localStorage.dark==='true')document.documentElement.classList.add('dark')</script>'''
     side=side.replace('THEME',icon(9))
     if WRITE:side=side.replace('<footer>', '<footer style="color:#ffd68f">')
     if ACCESS:side=side.replace('Local only · Attio offline','Attio · live writes enabled' if WRITE else 'Attio · read only')
-    out=f'<small class="mono">SIGNALDESK 8.1.0 &nbsp; / &nbsp; SALES RESEARCH</small><div class="spread"><h1>{pages_title}</h1><button class="soft" onclick="window.print()">Print / PDF</button></div>'
+    out=f'<small class="mono">SIGNALDESK 8.2.0 &nbsp; / &nbsp; SALES RESEARCH</small><div class="spread"><h1>{pages_title}</h1><button class="soft" onclick="window.print()">Print / PDF</button></div>'
     side=side.replace('<small>WORKSPACE', '<button class="fold" aria-label="Toggle navigation" title="Toggle navigation" aria-expanded="true" onclick="this.setAttribute(&quot;aria-expanded&quot;,!document.body.classList.toggle(&quot;compact&quot;))"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16"/></svg></button><small>WORKSPACE')
     side=side.replace('</div><button class="fold"', '<button class="fold"').replace('</button><small>WORKSPACE','</button></div><small>WORKSPACE')
     approved=sum(x[1]=='APPROVED' for x in hist)
@@ -809,7 +817,8 @@ def page(path,args):
     if path=='/':out+=distribution8(latest,status,date.fromisoformat(now()[:10]))
     def selector():
         return '<form class="row"><label>Company'+select('board',boards,b)+'</label><button>Open</button></form>'
-    if path=='/inbox':out+=discovery81.view(sys.modules[__name__],boards,args,latest,status)
+    if path=='/alerts':out+=alerts82.view(sys.modules[__name__],args)
+    elif path=='/inbox':out+=discovery81.view(sys.modules[__name__],boards,args,latest,status)
     elif path=='/priority':out+=ranking8(latest,status,date.fromisoformat(now()[:10]),args.get('band',''))
     elif path=='/watch':
         out+=watch.view(scans,latest,pending)
@@ -997,7 +1006,7 @@ def page(path,args):
             out+=f'''<section><h2>{e(brand(item["board"]))} {badge(decision)}</h2>
             <small>{"Correction · " if "corrected_at" in item else ""}{fmt(stamp)} · {item["n"]} eligible · Hiring {item["points"]}/35</small>
             <p>{e(item["action"])}</p><details><summary>Saved evidence · {item["day"]}</summary>{evidence(item)}</details></section>'''
-    return f'<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SignalDesk · {pages_title}</title><style>{CSS}</style><body>{side}<main>{out}</main>{SCRIPT72}</body></html>'
+    return f'<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SignalDesk · {pages_title}</title><style>{CSS}{alerts82.STYLE}</style><body>{side}<main>{out}</main>{SCRIPT72}</body></html>'
 
 class Dashboard(BaseHTTPRequestHandler):
     def reply(self, text, status=200):
@@ -1010,7 +1019,7 @@ class Dashboard(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url=urlsplit(self.path)
-        if self.headers.get('Host')!=HOST or url.path not in ('/inbox','/priority','/','/directory','/watch','/review','/analytics','/history','/ai','/profile','/crm','/report','/reports'):
+        if self.headers.get('Host')!=HOST or url.path not in ('/alerts','/inbox','/priority','/','/directory','/watch','/review','/analytics','/history','/ai','/profile','/crm','/report','/reports'):
             return self.send_error(404)
         try:
             self.reply(page(url.path,{k:v[0] for k,v in parse_qs(url.query).items()}))
@@ -1028,7 +1037,8 @@ class Dashboard(BaseHTTPRequestHandler):
             board=fields['board'].strip().lower()
             if not re.fullmatch('[a-z0-9_-]{1,65}',board):raise ValueError('Check board slug.')
             with LOCK:
-                if self.path=='/inbox':target=discovery81.action(sys.modules[__name__],board,fields)
+                if self.path=='/alerts':target=alerts82.action(sys.modules[__name__],fields)
+                elif self.path=='/inbox':target=discovery81.action(sys.modules[__name__],board,fields)
                 elif self.path=='/watch':
                     target=watch.action(fields)
                 elif self.path=='/refresh':
@@ -1064,6 +1074,8 @@ class Dashboard(BaseHTTPRequestHandler):
                     save(fields['choice'],dict(r,action=action))
                     target='/history'
                 else:return self.send_error(404)
+            if self.path in ('/inbox','/signal','/archive','/refresh','/decide','/correct'):
+                alerts82.cycle(sys.modules[__name__])
             self.send_response(303)
             self.send_header('Location',target)
             self.end_headers()
@@ -1081,6 +1093,8 @@ if __name__=='__main__':
         HOST='127.0.0.1:'+str(server.server_port)
         print('Open http://'+HOST+'   |   Press Ctrl+C to stop.',flush=True)
         discovery81.init(sys.modules[__name__])
+        alerts82.cycle(sys.modules[__name__])
+        threading.Thread(target=alerts82.loop,args=(sys.modules[__name__],),daemon=True).start()
         threading.Thread(target=discovery81.loop,args=(sys.modules[__name__],),daemon=True).start()
         threading.Thread(target=watch.loop,daemon=True).start()
         webbrowser.open('http://'+HOST)
