@@ -25,15 +25,28 @@ That experience shaped the review flow. The researcher can revise an action whil
 
 ![A pending Fablepeak decision prevents CRM staging](review-rc2.webp)
 
-## What I verified
+## One announcement arrived twice
 
-| Check | Observed result |
+Two Cloudflare sources carried the same sales leadership announcement. The press release feed supplied a new suggestion. The investor feed recorded a duplicate. After approval, a later scan found the same story on both sources and added no new review tasks. This matters because a second publication of the same event provides no additional reason to prioritise the account.
+
+## What changed in Attio
+
+On 18 December 2026 I reviewed a Cloudflare snapshot with 101 eligible sales groups out of 142. Hiring contributed 35 points and the leadership change added eight. The research queue showed 43/100. I kept the CRM hiring score at 35 and put the leadership evidence in the research text so the reviewer could trace both numbers.
+
+| Decision point | Observed result |
 | --- | --- |
-| Controlled test record | Three values were written and read back. A repeat attempt sent no write. The test values were restored. |
-| Stripe pilot on 7.1 RC1 | The 17 December snapshot contained 101 eligible groups out of 137. Attio recorded a score of 35, a count of 101 and the approved research. A repeat comparison found zero differences across the three fields. |
-| 7.2 release | 27 automated tests passed offline. The release validation did not repeat the live CRM write. |
+| Before adding the test company | The domain lookup stopped because it could not identify one existing record. It created no company. |
+| Read-only comparison after adding the company | Three empty fields would change. I excluded the optional AI report. |
+| Approved live update in an independent Attio workspace | The activity log recorded three attribute changes. The hiring score was 35, the eligible count was 101 and the research text contained the supporting evidence. |
+| Follow-up comparison | The same three values matched. The interface reported zero changes and offered no repeat update. |
 
-The live pilot demonstrated a single-record workflow. It provides no estimate of time saved, lead quality or performance across a sales team.
+I used public information in my own test workspace. The companies mentioned did not sponsor the pilots. The local simulation and the live update appear separately in the audit trail.
+
+## Evidence and limitations
+
+The v8.6.1 suite includes 99 automated tests, up from 27 at v7.2. They exercise duplicate detection, review decisions, ageing, corrections and CRM safeguards. The live evidence above comes from v8.6.0. I did not repeat the live update for this documentation release.
+
+Headline rules can miss a reworded story. The observed CRM result covers one record and cannot establish team-wide adoption, lead quality or time savings.
 
 ## What I would test next
 

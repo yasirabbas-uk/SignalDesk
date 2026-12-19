@@ -1,4 +1,4 @@
-SignalDesk 7.1.0 | Attio quick start
+SignalDesk 8.6.1 | Attio quick start
 
 Run one instance at a time. Stop with Ctrl+C before changing modes.
 Back up local data privately before upgrading. Keep tokens out of files,

@@ -1,4 +1,4 @@
-"""SignalDesk 8.6.0. Default simulation. --attio-read checks records. --attio-write enables confirmed updates."""
+"""SignalDesk 8.6.1. Default simulation. --attio-read checks records. --attio-write enables confirmed updates."""
 from contextlib import closing, contextmanager
 import discovery81, alerts82
 import hashlib, json, re, secrets, sqlite3, webbrowser, threading
@@ -635,7 +635,7 @@ def chart(rows,latest,pending):
             bars+=f'<a href="{url}" title="{e(name)} · {n}"><span><i style="height:{max(0,100*n/scale)}%"><b>{n}</b></i></span><small>{e(name)}</small></a>'
         return f'<div class="plot" {"hidden" if hide else ""}>{bars}</div>'
     tabs='<button type="button" aria-pressed="true">Eligible groups</button><button type="button" aria-pressed="false">Hiring / 35</button>' if live else ''
-    tabs+=f'<button type="button" aria-pressed="{str(not live).lower()}">Mock priority / 100</button>'
+    tabs+=f'<button type="button" aria-pressed="{str(not live).lower()}">Sample priority / 100</button>'
     queue=''.join(f'<a class="task" href="{link("/review",board=b)}">{mark(short(b))}<span><strong>{e(short(b))}</strong><small>{"Demo · " if fictional(b) else ""}{date.fromisoformat(latest[b]["day"]).strftime("%d %b %Y")}</small></span><small>{latest[b]["points"]}/35 ↗</small></a>' for b in list(pending)[:3])
     if not queue:
         queue='<p>'+('All saved boards have a decision.' if live else 'Start with a public Greenhouse board. Check the roles before approving research.')+'</p>'
@@ -744,7 +744,7 @@ CSS+="""
 """
 def panel6(b,r,args):
     mode='Live updates enabled' if WRITE else 'Attio read only' if ACCESS else 'Simulation · no Attio connection'
-    out=f'<section id="sync"><h2>Attio field comparison</h2><small>SignalDesk 8.6.0</small><p>{mode}</p>'
+    out=f'<section id="sync"><h2>Attio field comparison</h2><small>SignalDesk 8.6.1</small><p>{mode}</p>'
     last=next((x for x in local6() if x[1]==b and x[2]==('Attio' if ACCESS else 'Simulation')),None)
     if last:
         out+='<p><strong>'+('Last confirmed Attio update' if ACCESS else 'Last simulation saved locally · Nothing sent')+'</strong> · '+fmt(last[0])+'</p>'
@@ -831,11 +831,11 @@ def page(path,args):
     side=side.replace('THEME',icon(9))
     if WRITE:side=side.replace('<footer>', '<footer style="color:#ffd68f">')
     if ACCESS:side=side.replace('Local only · Attio offline','Attio · live writes enabled' if WRITE else 'Attio · read only')
-    out=f'<small class="mono">SIGNALDESK 8.6.0 &nbsp; / &nbsp; SALES RESEARCH</small><div class="spread"><h1>{pages_title}</h1><button class="soft" onclick="window.print()">Print / PDF</button></div>'
+    out=f'<small class="mono">SIGNALDESK 8.6.1 &nbsp; / &nbsp; SALES RESEARCH</small><div class="spread"><h1>{pages_title}</h1><button class="soft" onclick="window.print()">Print / PDF</button></div>'
     side=side.replace('<small>WORKSPACE', '<button class="fold" aria-label="Toggle navigation" title="Toggle navigation" aria-expanded="true" onclick="this.setAttribute(&quot;aria-expanded&quot;,!document.body.classList.toggle(&quot;compact&quot;))"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16"/></svg></button><small>WORKSPACE')
     side=side.replace('</div><button class="fold"', '<button class="fold"').replace('</button><small>WORKSPACE','</button></div><small>WORKSPACE')
     approved=sum(x[1]=='APPROVED' for x in hist)
-    if path=="/":out+=tiles(('Mock accounts',len(rows),'/?source=mock'),('Researched boards',len(latest),'/?source=live'),('Pending reviews',len(pending),'/review'),('Local approvals',approved,'/history'))
+    if path=="/":out+=tiles(('Sample accounts',len(rows),'/?source=mock'),('Researched boards',len(latest),'/?source=live'),('Pending reviews',len(pending),'/review'),('Local approvals',approved,'/history'))
     if path=='/':out+=chart(rows,latest,pending)
     if skip:out+=f'<p>{skip} incomplete older brief(s) excluded. Check dates before use.</p>'
     def status(board):
@@ -855,20 +855,20 @@ def page(path,args):
             change=f'{series[-1]-series[-2]:+d}' if len(series)>1 else 'First scan'
             body+=line(f'<a href="{link("/profile",board=board)}">{mark(brand(board))}{e(brand(board))}</a>',item['day'],str(item['n'])+' of '+str(len(item['rows'])),change,badge(status(board)),f'<a href="{link("/review",board=board)}">View evidence →</a>')
         out+='<section><div class="spread"><h2>Recent research</h2><a href="/directory">Open directory →</a></div>'
-        out+=table('Company|Snapshot|Eligible groups|Change vs last scan|Review|Action',body) if body else '<p>No research yet. Start with a public board or explore the mock accounts in the directory.</p>'
+        out+=table('Company|Snapshot|Eligible groups|Change vs last scan|Review|Action',body) if body else '<p>No research yet. Start with a public board or explore the sample accounts in the directory.</p>'
         out+='</section>'
     elif path=='/directory':
         for co,n,why,flag,band in rows:
             if co['id']==args.get('id'):
                 action='Verify the CRM evaluation before outreach.' if flag else 'Review further evidence.' if n else 'Monitor for new events.'
-                out+=f'<section class="note"><a href="/directory">← Directory</a><h1>{e(co["name"])}</h1><p>{e(co["domain"])} · Mock · {co["open_sales_roles"]} open sales roles</p><h2>{n}/100 {badge(band)}</h2><pre>'+e('\n'.join(why))+f'</pre>{action}</section>'
+                out+=f'<section class="note"><a href="/directory">← Directory</a><h1>{e(co["name"])}</h1><p>{e(co["domain"])} · Sample · {co["open_sales_roles"]} open sales roles</p><h2>{n}/100 {badge(band)}</h2><pre>'+e('\n'.join(why))+f'</pre>{action}</section>'
         source=args.get('source','')
         level=args.get('level','')
         q=args.get('q','').strip()
-        out+=f'''<section><h2>Company directory</h2><p>Mock priority uses 100 points. Researched accounts have a separate hiring score out of 35.</p>
+        out+=f'''<section><h2>Company directory</h2><p>Sample priority uses 100 points. Researched accounts have a separate hiring score out of 35.</p>
         <form class="row"><input aria-label="Company" name="q" value="{e(q)}" placeholder="Search companies">
-        {select('source',{'':'All sources','live':'All boards','public':'Greenhouse','demo':'Fictional boards','mock':'Mock'},source)}
-        {select('level',{'':'All priorities',**{k:k+' · mock' for k in counts}},level)}<button>Filter</button><a href="/directory">Clear</a></form>'''
+        {select('source',{'':'All sources','live':'All boards','public':'Greenhouse','demo':'Fictional boards','mock':'Sample'},source)}
+        {select('level',{'':'All priorities',**{k:k+' · sample' for k in counts}},level)}<button>Filter</button><a href="/directory">Clear</a></form>'''
         body=''
         for board,name in boards.items():
             if (source=='public' and fictional(board)) or (source=='demo' and not fictional(board)):continue
@@ -877,7 +877,7 @@ def page(path,args):
             body+=line(f'<a href="/profile?board={board}">{mark(name)}{e(name)}</a>',('Fictional demo' if fictional(board) else 'Greenhouse'),item['day'],bar(item['points'],35)+str(item['points'])+'/35',badge(status(board)),f'<a href="/ai?board={board}">AI brief</a>')
         for co,n,why,flag,band in rows:
             if source in ('live','public','demo') or (level and level!=band) or q.lower() not in co['name'].lower():continue
-            body+=line(f'<a href="{link("/",id=co["id"])}">{mark(co["name"])}{e(co["name"])}</a><br><small>{e(co.get("industry",""))}</small>','Mock',str(day),bar(n,100)+str(n)+'/100',badge(band),'Verify CRM evaluation' if flag else '—')
+            body+=line(f'<a href="{link("/",id=co["id"])}">{mark(co["name"])}{e(co["name"])}</a><br><small>{e(co.get("industry",""))}</small>','Sample',str(day),bar(n,100)+str(n)+'/100',badge(band),'Verify CRM evaluation' if flag else '—')
         out+=f'<small>{body.count("<tr>")} result{"s" if body.count("<tr>")!=1 else ""}</small>'+table('Company|Source|Snapshot|Score|Review / priority|Action',body)+'</section>'
     elif path=='/reports':
         out+='<section><h2>All saved reports</h2>'
@@ -897,11 +897,11 @@ def page(path,args):
         else:out+='<p>Save a second snapshot for a company to see the change here.</p>'
         out+='</section>'
         size=len(rows); scale=100/max(1,size)
-        out+=f"""<div class="pair"><section><h2>Priority mix</h2><p>Mock accounts · {day}</p>
+        out+=f"""<div class="pair"><section><h2>Priority mix</h2><p>Sample accounts · {day}</p>
         <div class="row"><div class="ring" style="background:conic-gradient(var(--teal) {counts['High']*scale}%,var(--gold) 0 {(size-counts['Low'])*scale}%,var(--grey) 0)"><b>{size}</b></div><div class="legend">"""
         for (label,num),colour in zip(counts.items(),['teal','gold','grey']):
             out+=f'<p><i class="dot" style="background:var(--{colour})"></i><a href="/?level={label}">{label} · {num}</a></p>'
-        out+='</div></div></section><section><h2>Signals by account</h2><p>Mock accounts with each scored signal</p>'
+        out+='</div></div></section><section><h2>Signals by account</h2><p>Sample accounts with each scored signal</p>'
         for kind in POINTS:
             num=sum(any(t.startswith(kind+' (') and 'outside' not in t for t in x[2]) for x in rows)
             out+=f'<p class="spread">{e(kind)} {bar(num,size)} <b>{num}</b></p>'

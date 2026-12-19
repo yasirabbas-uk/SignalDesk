@@ -269,7 +269,7 @@ def view(d,boards,args,latest,review_status):
     out=d.tiles(*[(label,count,anchor) for label,count,anchor in [
         ('Awaiting review',pending,'#queue'),('Approved',sum(i[-2]=='Approved' for i in items),'#past'),
         ('Rejected',sum(i[-2]=='Rejected' for i in items),'#past'),('Active feeds',len(feeds),'#feeds')]])
-    out+='''<section id="feeds"><div class="spread"><h2>Newsroom feeds · Discovery 8.6.0</h2><a href="/priority">Compare scores →</a></div>
+    out+='''<section id="feeds"><div class="spread"><h2>Newsroom feeds · Discovery 8.6.1</h2><a href="/priority">Compare scores →</a></div>
     <p>Check connected feeds and newsroom headlines every six hours while SignalDesk runs. Expansion checks headlines and feed summaries. Funding and sales leadership use headlines. Verify each suggestion. Only approved evidence affects research priority.</p>'''
     live={b:name for b,name in boards.items() if not d.fictional(b)}
     if live:

@@ -1,49 +1,41 @@
-SignalDesk 8.4.0 | Windows | Python 3.11 or newer
+SignalDesk 8.6.1 | Windows quick start
 
-8.4.0 — Review older reports against current evidence before CRM use. See RELEASE-v8.4.0.md.
+Use Python 3.12 or later. Extract the ZIP before starting. Open PowerShell
+in the folder containing README.md. No pip install is required.
+If Windows cannot find python, try py -3.12 in its place.
 
-8.3.0 — Open AI Intelligence Centre and select a researched account. The local rules explain priority and suggest a question. ChatGPT review is optional and manual. See RELEASE-v8.3.0.md.
+1. Check your installation
+   python --version
+   python -m unittest -v
 
+   Expect 99 tests and OK. Local HTTP request lines are normal.
 
-Open a terminal in the project folder. Use Python 3.11 or later.
-Run the commands below to test and start CRM simulation.
+2. Explore the fictional demo
+   python preview82.py
 
-python -m unittest -v
-python signaldesk_v7.py
+   Open the address printed in the terminal. In Signal inbox find Pinewave's
+   funding announcement. Compare its projected score with Research priority.
+   Approve the announcement, then check the contributing signals. Stop with
+   Ctrl+C. Demo decisions stay in a temporary folder and disappear on exit.
+   To browse without running Python, open docs/inbox.html and docs/priority.html.
+   The static pages have disabled controls.
 
-For a seven-company demo, run python preview72.py in a separate clean copy only.
+3. Keep your own research
+   python signaldesk_v7.py
 
-Open Watchlist. Enter stripe, launchdarkly and keep Manual only. Choose Save to
-watchlist, then Check all now. These checks request public Greenhouse data.
-Refresh results to see each board's status. Check Hiring review before approving
-anything. Check again later to compare snapshots in Analytics. Counts can change.
+   This starts the persistent workspace with Attio offline. Public research
+   and scheduled checks use the internet. Research a board such as stripe
+   in Hiring review. Check the evidence before approving a recommendation.
+   Watchlist checks can be manual or scheduled while the application runs.
+   In Signal inbox, each feed URL is monitored separately. Use only public
+   company feeds without secrets or query parameters. Review dates and
+   publishers before approving a suggestion. Check Alert preferences to
+   adjust notifications. No email is sent.
 
-To schedule a board, re-enter its slug, choose 6 or 24 hours and save. The first
-scheduled check is due after that interval. Check all now also restarts the interval.
-Keep the Python process running. A missed check runs once after restart. Choose
-Manual only and save to stop scheduled checks, or remove the board to retain history.
-Watchlist activity shows the latest 30 checks. Failed checks leave prior results intact.
-Use Company profile > Additional signals to record a dated public event and its
-source. Analytics shows active events separately from recruitment scores.
+4. Protect your work
+   Run one instance at a time. Stop it before copying data/desk_v3.sqlite3
+   to a private backup location. Keep that database, tokens and personal
+   reports out of Git. To explore the optional Attio connection, read
+   README.md and START-7.1.txt first. Never use live writes for the demo.
 
-Press Ctrl+C in the terminal to stop. Default CRM simulation stays local.
-See START-7.1.txt for live Attio setup. Scheduled checks access public boards.
-Only run one instance per folder. Keep the SQLite files private.
-
-Version 8 research priority
-Run python preview8.py for a disposable demonstration of the new scoring engine.
-Use python signaldesk_v7.py for your usual persistent workspace.
-The file name stays the same for compatibility. See RELEASE-v8.0.0.md for scoring details.
-
-Signal inbox
-
-Run python signaldesk_v7.py without flags. Attio stays offline. Under Hiring review research a real Greenhouse board. In Signal inbox choose the company and enter its official public RSS or Atom feed. Use a company-specific feed. Saving replaces that company's previous subscription. Stop monitoring keeps historical suggestions. Check now performs a manual scan. The server checks subscribed feeds every six hours while running. Refresh the inbox to see results.
-
-Scope
-Direct public HTTPS feeds only, no redirects, private addresses, URL credentials or query strings. Use a public feed URL without secrets. UTF-8 XML up to 1.5 MB. Items require a publication date and link. English headline rules flag funding, sales leadership and expansion within 90 days. Missed and incorrect matches are possible. Check the publisher, company, date, category and original source before approval. Correct the summary and event date if needed. Reject incorrect categories. Repeated URLs or normalised titles per company and category are suppressed, including previously rejected items. Reworded stories on other sites may still appear. One category scores once. Approval adds local evidence which may appear in a subsequent CRM preview. No automatic writes to Attio.
-
-For a temporary demo run python preview81.py. Preview subscriptions and decisions do not carry over.
-
-Version 8.2 alerts
-Choose Alerts, then Alert preferences. The defaults are a one-point increase, seven days of advance warning and new announcement alerts. Changes apply to future alerts. The first observation establishes a baseline. Daily snapshots use UTC. Keep the app running and refresh to see updates. No emails are sent.
-For the new temporary demo use python preview82.py. Stop the normal server first. Demo changes disappear on exit.
+See RELEASE-v8.6.1.md for changes and docs/case-study.md for pilot results.

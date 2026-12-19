@@ -1,8 +1,14 @@
-"""Standalone SignalDesk 7.1 pilot. Run in Windows PowerShell, Python 3.11+."""
+"""Standalone SignalDesk pilot. Supply an authorised test domain with --domain."""
 import argparse, datetime, getpass, http.client, json, os, re, sys, uuid, warnings
 from pathlib import Path
 
-DOMAIN = 'yasirabbas.co.uk'
+def parse_domain(value):
+    domain = value.strip().lower()
+    if len(domain) > 253 or not re.fullmatch(
+        r'(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}', domain
+    ):
+        raise argparse.ArgumentTypeError('Enter a bare test domain without a URL, path or port.')
+    return domain
 TEST = {'signaldesk_hiring_score': 10, 'signaldesk_eligible_groups': 3,
         'signaldesk_research': 'SignalDesk integration test — fictional data for API validation only.'}
 ROOT = Path(os.getenv('LOCALAPPDATA') or Path.home()) / 'SignalDeskPilot'
@@ -25,13 +31,13 @@ def client(token):
             conn.close()
     return call
 
-def lookup(call):
-    rows=call('POST','records/query',{'filter':{'domains':{'domain':{'$eq':DOMAIN}}},'limit':2})
+def lookup(call, domain):
+    rows=call('POST','records/query',{'filter':{'domains':{'domain':{'$eq':domain}}},'limit':2})
     require(len(rows)==1,'Expected exactly one company.')
     row=rows[0]
     rid=str(uuid.UUID(row['id']['record_id']))
     values=row['values']
-    require([v['domain'].lower() for v in values['domains']]==[DOMAIN],'Expected only the test domain.')
+    require([v['domain'].lower() for v in values['domains']]==[domain],'Expected only the test domain.')
     require(values['name'][0]['value'].strip().casefold()=='signaldesk','Expected company name SignalDesk.')
     current={}
     for key in TEST:
@@ -42,16 +48,16 @@ def lookup(call):
     other={k:v for k,v in values.items() if k not in TEST}
     return rid,current,other
 
-def run(call, mode, root=ROOT, ask=input):
+def run(call, mode, domain, root=ROOT, ask=input):
     attrs={a['api_slug']:a for a in call('GET','attributes')}
     for k,v in TEST.items():
         a=attrs.get(k,{})
         require(a.get('type')==('text' if isinstance(v,str) else 'number')
                 and not any(a.get(x) for x in ('is_unique','is_multiselect','is_archived'))
                 and (mode=='preview' or a.get('is_writable') is True),'Check attribute '+k)
-    before=lookup(call)
+    before=lookup(call, domain)
     rid,current,other=before
-    print('SignalDesk |',DOMAIN,'| record ending',rid[-6:])
+    print('SignalDesk |',domain,'| record ending',rid[-6:])
     for k,v in TEST.items():
         status='empty' if k not in current else 'matches test' if current[k]==v else 'occupied'
         print(k, status, '->', 'empty' if mode=='restore' else v)
@@ -79,16 +85,16 @@ def run(call, mode, root=ROOT, ask=input):
         require(mode=='write' and not current,'Write blocked. All three fields must be empty.')
         payload=TEST
         expected=TEST
-    phrase=mode.upper()+' '+DOMAIN
+    phrase=mode.upper()+' '+domain
     if ask('Type '+phrase+' to proceed, or press Enter to cancel: ')!=phrase:
         print('Cancelled.')
         return
-    require(lookup(call)==before,'Record changed during review. Cancelled.')
+    require(lookup(call, domain)==before,'Record changed during review. Cancelled.')
     event('attempt')
     try:
         result=call('PUT','records/'+rid,{'data':{'values':payload}})
         require(result['id']['record_id']==rid,'Unexpected result ID.')
-        rid2,after,rest=lookup(call)
+        rid2,after,rest=lookup(call, domain)
         require(rid2==rid and after==expected,'Read-back failed.')
     except BaseException:
         print('Unverified attempt. Inspect Attio before taking further action. No automatic retries.')
@@ -101,13 +107,16 @@ def run(call, mode, root=ROOT, ask=input):
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('mode',choices=['preview','write','restore'],nargs='?',default='preview')
-    mode=parser.parse_args().mode
+    parser.add_argument('--domain', required=True, type=parse_domain,
+                        help='Exact domain of the authorised SignalDesk test company')
+    args=parser.parse_args()
+    mode=args.mode
     if not sys.stdin.isatty():sys.exit('Use an interactive terminal.')
     warnings.simplefilter('error',getpass.GetPassWarning)
     try:
         token=getpass.getpass('Attio token (hidden): ').strip()
         require(re.fullmatch(r'[!-~]+',token),'Invalid token format.')
-        run(client(token),mode)
+        run(client(token),mode,args.domain)
     except ValueError as err:
         sys.exit(str(err))
     except (Exception,KeyboardInterrupt):
